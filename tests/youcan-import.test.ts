@@ -352,6 +352,21 @@ describe("importYouCanOrder", () => {
     expect(tables.orders.map((o) => o.created_at)).toEqual([date, date]);
   });
 
+  it("skips an order from a previous month with reason quota when the subscription is inactive", async () => {
+    const { db, tables, conn } = setup({
+      workspace_subscriptions: [{ workspace_id: WS, status: "past_due", order_monthly_limit: 100 }],
+    });
+    const o = twoLineOrder();
+    const lastMonth = new Date();
+    lastMonth.setUTCDate(1);
+    lastMonth.setUTCDate(0);
+    o.created_at = lastMonth.toISOString();
+    expect(await importYouCanOrder(db, conn, o)).toEqual({ result: "skipped", orderIds: [] });
+    expect(tables.youcan_orders[0]).toMatchObject({ status: "skipped", reason: "quota" });
+    expect(tables.leads).toHaveLength(0);
+    expect(tables.orders).toHaveLength(0);
+  });
+
   it("falls back to now when the YouCan date is missing or invalid", async () => {
     const { db, tables, conn } = setup();
     const o = clone();
@@ -421,6 +436,19 @@ describe("importYouCanOrder", () => {
 });
 
 describe("remainingOrderQuota", () => {
+  it("with countMonth false: 0 when inactive, null when active even over the limit", async () => {
+    const now = new Date().toISOString();
+    const inactive = setup({
+      workspace_subscriptions: [{ workspace_id: WS, status: "canceled", order_monthly_limit: 5 }],
+    });
+    expect(await remainingOrderQuota(inactive.db, WS, { countMonth: false })).toBe(0);
+    const active = setup({
+      workspace_subscriptions: [{ workspace_id: WS, status: "active", order_monthly_limit: 1 }],
+      orders: [{ workspace_id: WS, created_at: now }],
+    });
+    expect(await remainingOrderQuota(active.db, WS, { countMonth: false })).toBeNull();
+  });
+
   it("returns null without a limit", async () => {
     const { db } = setup();
     expect(await remainingOrderQuota(db, WS)).toBeNull();

@@ -292,14 +292,13 @@ export async function importYouCanOrder(s: any, conn: YouCanConnectionRow, order
   const createdAt = orderDate(mapped.createdAt);
   const created: Created = { leadId: null, orderIds: [] };
   try {
-    // Le quota mensuel ne concerne que les commandes datées de ce mois-ci.
-    if (new Date(createdAt) >= monthStartUtc()) {
-      const remaining = await remainingOrderQuota(s, ws);
-      if (remaining !== null && remaining < mapped.lines.length) {
-        await updateRow(s, ws, rowId, { status: "skipped", reason: "quota" });
-        await bump(s, conn, "skipped_count").catch((e) => reportError(e, "youcan/import"));
-        return SKIPPED;
-      }
+    // Abonnement inactif : rien n'est importé. Le compte mensuel ne concerne que les commandes de ce mois-ci.
+    const countMonth = new Date(createdAt) >= monthStartUtc();
+    const remaining = await remainingOrderQuota(s, ws, { countMonth });
+    if (remaining !== null && remaining < mapped.lines.length) {
+      await updateRow(s, ws, rowId, { status: "skipped", reason: "quota" });
+      await bump(s, conn, "skipped_count").catch((e) => reportError(e, "youcan/import"));
+      return SKIPPED;
     }
     await createOrders(s, ws, mapped, createdAt, created);
     await updateRow(s, ws, rowId, { status: "imported", lead_id: created.leadId, order_ids: created.orderIds });
