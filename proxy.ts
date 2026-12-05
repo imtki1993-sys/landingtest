@@ -17,6 +17,7 @@ function isPublic(req: NextRequest) {
   if (PUBLIC_GET.some((x) => p === x || p.startsWith(x))) return true;
   if (p === "/api/orders" && req.method === "POST") return true;
   if (p === "/api/store-order" && req.method === "POST") return true;
+  if (p.startsWith("/api/youcan/webhook/") && req.method === "POST") return true;
   // Boutique Derb Omar : catalogue (« Voir plus ») et commandes des acheteurs
   if (p === "/api/derb-store" && req.method === "GET") return true;
   if (p === "/api/derb-store/order" && req.method === "POST") return true;
@@ -25,6 +26,7 @@ function isPublic(req: NextRequest) {
     p === "/api/cron/warm" ||
     p === "/api/cron/sourcing-sync" ||
     p === "/api/cron/ozon-sync" ||
+    p === "/api/cron/youcan-sync" ||
     p === "/api/cron/analytics-rollup" ||
     p === "/api/cron/subscriptions-expire"
   )
