@@ -111,7 +111,7 @@ async function update(s: any, conn: YouCanConnectionRow, patch: Record<string, a
 }
 
 // Renouvelle le jeton, le sauvegarde (base + objet conn) ; échec => reconnexion requise.
-async function refreshConnection(s: any, conn: YouCanConnectionRow) {
+export async function refreshConnection(s: any, conn: YouCanConnectionRow) {
   let tokens: TokenSet;
   try {
     const refresh = decryptIntegrationSecret(conn.refresh_token_enc);

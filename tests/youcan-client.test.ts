@@ -6,6 +6,7 @@ import {
   exchangeCode,
   getOrder,
   listOrders,
+  refreshConnection,
   refreshTokens,
   subscribe,
   unsubscribe,
@@ -175,6 +176,22 @@ describe("youcanApi", () => {
       vi.fn(async () => json({}, 500)),
     );
     await expect(youcanApi(db, conn, "/orders")).rejects.toThrow(/500/);
+  });
+});
+
+describe("refreshConnection", () => {
+  it("saves refreshed tokens encrypted, filtered by id and workspace", async () => {
+    const { conn, db, log } = setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json({ expires_in: 1000, access_token: "a2", refresh_token: "r2" })),
+    );
+    await refreshConnection(db, conn);
+    const upd = log.find((l) => l.op === "update")!;
+    expect(upd.filters).toEqual({ id: "c1", workspace_id: "w1" });
+    const stored = (await db.from("youcan_connections").select("*").eq("id", "c1").single()).data;
+    expect(decryptIntegrationSecret(stored.access_token_enc)).toBe("a2");
+    expect(decryptIntegrationSecret(stored.refresh_token_enc)).toBe("r2");
   });
 });
 

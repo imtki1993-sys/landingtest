@@ -1,0 +1,153 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeDb } from "./helpers/fake-db";
+
+let db: any;
+vi.mock("../lib/ozon", () => ({ serviceDb: () => db }));
+const reportError = vi.fn();
+vi.mock("../lib/monitoring", () => ({ reportError: (...a: any[]) => reportError(...a) }));
+const listOrders = vi.fn();
+const refreshConnection = vi.fn();
+vi.mock("../lib/youcan/client", () => ({
+  listOrders: (...a: any[]) => listOrders(...a),
+  refreshConnection: (...a: any[]) => refreshConnection(...a),
+}));
+const importYouCanOrder = vi.fn();
+vi.mock("../lib/youcan/import-order", () => ({ importYouCanOrder: (...a: any[]) => importYouCanOrder(...a) }));
+
+vi.stubEnv("CRON_SECRET", "s3cret");
+const { GET } = await import("../app/api/cron/youcan-sync/route");
+
+const call = (auth: string | null = "Bearer s3cret") =>
+  GET(new Request("https://landpro.online/api/cron/youcan-sync", { headers: auth ? { authorization: auth } : {} }));
+const SINCE = "2026-11-05T00:00:00.000Z";
+const conn = (over: any = {}) => ({
+  id: "c1",
+  workspace_id: "w1",
+  status: "importing",
+  backfill_since: SINCE,
+  backfill_page: 1,
+  updated_at: "2026-12-01T00:00:00Z",
+  token_expires_at: null,
+  ...over,
+});
+let tables: Record<string, any[]>;
+const row = (id = "c1") => tables.youcan_connections.find((r) => r.id === id);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  tables = { youcan_connections: [conn()] };
+  db = fakeDb(tables).db;
+  importYouCanOrder.mockResolvedValue({ result: "imported", orderIds: ["x"] });
+});
+
+describe("cron youcan-sync", () => {
+  it("refuse sans le secret", async () => {
+    expect((await call(null)).status).toBe(401);
+    expect((await call("Bearer nope")).status).toBe(401);
+    expect(listOrders).not.toHaveBeenCalled();
+  });
+
+  it("importe la page 1 puis passe a la page 2", async () => {
+    listOrders.mockResolvedValue({
+      orders: [
+        { id: "a", created_at: "2026-12-04T00:00:00Z" },
+        { id: "b", created_at: "2026-12-03T00:00:00Z" },
+      ],
+      totalPages: 3,
+    });
+    const res = await call();
+    expect(await res.json()).toEqual({ ok: true, imported: 2, skipped: 0, connections: 1 });
+    expect(importYouCanOrder).toHaveBeenCalledTimes(2);
+    expect(listOrders.mock.calls[0][2]).toBe(1);
+    expect(row().backfill_page).toBe(2);
+    expect(row().status).toBe("importing");
+    expect(row().last_error).toBeNull();
+    expect(row().last_synced_at).toBeTruthy();
+  });
+
+  it("n'importe que les commandes recentes et termine quand une commande est plus ancienne", async () => {
+    listOrders.mockResolvedValue({
+      orders: [
+        { id: "a", created_at: "2026-12-04T00:00:00Z" },
+        { id: "old", created_at: "2026-10-01T00:00:00Z" },
+      ],
+      totalPages: 3,
+    });
+    await call();
+    expect(importYouCanOrder).toHaveBeenCalledTimes(1);
+    expect(importYouCanOrder.mock.calls[0][2].id).toBe("a");
+    expect(row().status).toBe("connected");
+  });
+
+  it("termine a la derniere page", async () => {
+    tables.youcan_connections[0].backfill_page = 3;
+    listOrders.mockResolvedValue({ orders: [{ id: "a", created_at: "2026-12-04T00:00:00Z" }], totalPages: 3 });
+    await call();
+    expect(row().status).toBe("connected");
+  });
+
+  it("compte les resultats et continue apres une erreur d'import", async () => {
+    listOrders.mockResolvedValue({
+      orders: [
+        { id: "a", created_at: "2026-12-04T00:00:00Z" },
+        { id: "b", created_at: "2026-12-04T00:00:00Z" },
+        { id: "c", created_at: "2026-12-04T00:00:00Z" },
+        { id: "d", created_at: "2026-12-04T00:00:00Z" },
+      ],
+      totalPages: 2,
+    });
+    importYouCanOrder
+      .mockResolvedValueOnce({ result: "skipped", orderIds: [] })
+      .mockRejectedValueOnce(new Error("boom"))
+      .mockResolvedValueOnce({ result: "duplicate", orderIds: [] })
+      .mockResolvedValueOnce({ result: "imported", orderIds: ["x"] });
+    const body = await (await call()).json();
+    expect(body).toEqual({ ok: true, imported: 1, skipped: 2, connections: 1 });
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), "api/cron/youcan-sync");
+    expect(row().backfill_page).toBe(2);
+  });
+
+  it("garde la page et note l'erreur si la liste echoue", async () => {
+    listOrders.mockRejectedValue(new Error("youcan_http_500"));
+    const res = await call();
+    expect((await res.json()).ok).toBe(true);
+    expect(row().backfill_page).toBe(1);
+    expect(row().status).toBe("importing");
+    expect(row().last_error).toBe("Import YouCan interrompu, nouvel essai au prochain passage");
+  });
+
+  it("passe a la connexion suivante si une reconnexion est requise", async () => {
+    tables.youcan_connections.push(conn({ id: "c2", updated_at: "2026-12-02T00:00:00Z" }));
+    listOrders.mockRejectedValueOnce(new Error("youcan_reconnect_required"));
+    listOrders.mockResolvedValueOnce({ orders: [{ id: "a", created_at: "2026-12-04T00:00:00Z" }], totalPages: 1 });
+    const body = await (await call()).json();
+    expect(body.connections).toBe(2);
+    expect(body.imported).toBe(1);
+    expect(row("c1").last_error).toBeUndefined();
+    expect(row("c2").status).toBe("connected");
+  });
+
+  it("renouvelle les jetons proches de l'expiration", async () => {
+    const soon = new Date(Date.now() + 86400_000).toISOString();
+    const later = new Date(Date.now() + 10 * 86400_000).toISOString();
+    tables.youcan_connections = [
+      conn({ id: "c1", status: "connected", token_expires_at: soon }),
+      conn({ id: "c2", status: "connected", token_expires_at: later }),
+      conn({ id: "c3", status: "connected", token_expires_at: null }),
+    ];
+    await call();
+    expect(refreshConnection).toHaveBeenCalledTimes(1);
+    expect(refreshConnection.mock.calls[0][1].id).toBe("c1");
+  });
+
+  it("continue si un renouvellement echoue", async () => {
+    const soon = new Date(Date.now() + 3600_000).toISOString();
+    tables.youcan_connections = [
+      conn({ id: "c1", status: "connected", token_expires_at: soon }),
+      conn({ id: "c2", status: "connected", token_expires_at: soon }),
+    ];
+    refreshConnection.mockRejectedValueOnce(new Error("youcan_reconnect_required"));
+    expect((await call()).status).toBe(200);
+    expect(refreshConnection).toHaveBeenCalledTimes(2);
+  });
+});

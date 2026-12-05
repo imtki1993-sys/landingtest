@@ -26,6 +26,7 @@ function isPublic(req: NextRequest) {
     p === "/api/cron/warm" ||
     p === "/api/cron/sourcing-sync" ||
     p === "/api/cron/ozon-sync" ||
+    p === "/api/cron/youcan-sync" ||
     p === "/api/cron/analytics-rollup" ||
     p === "/api/cron/subscriptions-expire"
   )
