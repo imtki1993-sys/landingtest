@@ -85,4 +85,28 @@ describe("webhook YouCan", () => {
     expect((await call(event())).status).toBe(200);
     expect(reportError).toHaveBeenCalledWith(expect.any(Error), "api/youcan/webhook");
   });
+
+  it("repond 500 (pas 410) si la lecture de la connexion echoue", async () => {
+    const fail: any = {
+      eq: () => fail,
+      select: () => fail,
+      maybeSingle: async () => ({ data: null, error: { message: "db down" } }),
+    };
+    db = { from: () => fail };
+    expect((await call(event())).status).toBe(500);
+    expect(importYouCanOrder).not.toHaveBeenCalled();
+  });
+
+  it("repond 500 si l'enregistrement du store_id echoue", async () => {
+    tables.youcan_connections[0].store_id = null;
+    const ok = db;
+    db = {
+      from: (t: string) => {
+        const q = ok.from(t);
+        return { ...q, update: () => ({ eq: () => ({ eq: async () => ({ error: { message: "write failed" } }) }) }) };
+      },
+    };
+    expect((await call(event())).status).toBe(500);
+    expect(importYouCanOrder).not.toHaveBeenCalled();
+  });
 });

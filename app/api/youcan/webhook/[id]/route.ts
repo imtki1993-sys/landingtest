@@ -21,18 +21,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     const { id } = await params;
     const s = adminDb();
-    const { data } = await s.from("youcan_connections").select("*").eq("id", id).maybeSingle();
+    const { data, error } = await s.from("youcan_connections").select("*").eq("id", id).maybeSingle();
+    if (error) throw error;
     const conn = data as YouCanConnectionRow | null;
     if (!conn || conn.status === "disconnected") return NextResponse.json({ error: "gone" }, { status: 410 });
 
     const storeId = body?.data?.store_id != null ? String(body.data.store_id) : "";
     if (storeId) {
       if (!conn.store_id) {
-        await s
+        const { error: upError } = await s
           .from("youcan_connections")
           .update({ store_id: storeId, updated_at: new Date().toISOString() })
           .eq("id", conn.id)
           .eq("workspace_id", conn.workspace_id);
+        if (upError) throw upError;
         conn.store_id = storeId;
       } else if (conn.store_id !== storeId) {
         return NextResponse.json({ error: "invalid_signature" }, { status: 401 });
