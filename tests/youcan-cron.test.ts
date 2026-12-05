@@ -150,4 +150,35 @@ describe("cron youcan-sync", () => {
     expect((await call()).status).toBe(200);
     expect(refreshConnection).toHaveBeenCalledTimes(2);
   });
+
+  it("s'arrete a l'echeance sans avancer la page, et renouvelle quand meme les jetons", async () => {
+    const soon = new Date(Date.now() + 3600_000).toISOString();
+    tables.youcan_connections.push(conn({ id: "c2", status: "connected", token_expires_at: soon }));
+    listOrders.mockResolvedValue({
+      orders: [
+        { id: "a", created_at: "2026-12-04T00:00:00Z" },
+        { id: "b", created_at: "2026-12-04T00:00:00Z" },
+        { id: "c", created_at: "2026-12-04T00:00:00Z" },
+      ],
+      totalPages: 1,
+    });
+    const real = Date.now();
+    let late = false;
+    vi.spyOn(Date, "now").mockImplementation(() => real + (late ? 60_000 : 0));
+    importYouCanOrder.mockImplementation(async () => {
+      late = true;
+      return { result: "imported", orderIds: ["x"] };
+    });
+    const res = await call();
+    const imports = importYouCanOrder.mock.calls.length;
+    const refreshed = refreshConnection.mock.calls.map((c) => c[1].id);
+    vi.restoreAllMocks();
+    expect(res.status).toBe(200);
+    expect((await res.json()).ok).toBe(true);
+    expect(imports).toBe(1);
+    expect(row().backfill_page).toBe(1);
+    expect(row().status).toBe("importing");
+    expect(row().last_synced_at).toBeTruthy();
+    expect(refreshed).toEqual(["c2"]);
+  });
 });
