@@ -1,5 +1,6 @@
 /* Importe une commande YouCan dans Commandes (lead + une commande par ligne). Appelé par le webhook et le cron. */
 import { afterPublicOrder } from "../team";
+import { reportError } from "../monitoring";
 import { remainingOrderQuota } from "../order-quota";
 import { mapYouCanOrder, type MappedLine, type MappedOrder } from "./map-order";
 import type { YouCanConnectionRow } from "./client";
@@ -66,8 +67,8 @@ async function productFor(s: any, ws: string, line: MappedLine, currency: string
     .from("products")
     .insert({
       workspace_id: ws,
-      name: line.name,
-      slug: slugify(line.name) + "-" + Date.now().toString().slice(-5),
+      name: line.productName,
+      slug: slugify(line.productName) + "-" + Date.now().toString().slice(-5),
       sku: line.sku,
       price: line.unitPrice,
       currency,
@@ -187,7 +188,9 @@ async function cancelImported(s: any, ws: string, row: any, m: MappedOrder): Pro
     );
     if (he) throw he;
   }
-  if (row.lead_id) {
+  // Le lead n'est annulé que si toutes ses commandes le sont (aucune expédiée ou livrée).
+  const allCancelled = (orders || []).every((o: any) => pending.includes(o.id) || o.shipment_status === "CANCELLED");
+  if (row.lead_id && allCancelled) {
     const { error: le } = await s
       .from("leads")
       .update({ status: "CANCELLED" })
@@ -249,6 +252,9 @@ export async function importYouCanOrder(s: any, conn: YouCanConnectionRow, order
     throw e;
   }
   await bump(s, conn, "imported_count");
-  for (const id of created.orderIds) await afterPublicOrder(s, id);
+  for (const id of created.orderIds) {
+    // Blacklist / attribution : une erreur ici ne doit pas faire échouer un import déjà enregistré.
+    await afterPublicOrder(s, id).catch((e) => reportError(e, "youcan/import"));
+  }
   return { result: "imported", orderIds: created.orderIds };
 }

@@ -4,6 +4,8 @@ import { fakeDb } from "./helpers/fake-db";
 
 const afterPublicOrder = vi.fn(async () => {});
 vi.mock("../lib/team", () => ({ afterPublicOrder: (...a: any[]) => (afterPublicOrder as any)(...a) }));
+const reportError = vi.fn();
+vi.mock("../lib/monitoring", () => ({ reportError: (...a: any[]) => reportError(...a) }));
 
 import { importYouCanOrder } from "../lib/youcan/import-order";
 import { remainingOrderQuota } from "../lib/order-quota";
@@ -48,7 +50,11 @@ function setup(extra: Record<string, any[]> = {}) {
   return { db, log, tables, conn };
 }
 
-beforeEach(() => afterPublicOrder.mockClear());
+beforeEach(() => {
+  afterPublicOrder.mockReset();
+  afterPublicOrder.mockImplementation(async () => {});
+  reportError.mockClear();
+});
 
 describe("importYouCanOrder", () => {
   it("imports a two-line order as 1 lead, 2 orders, 2 history rows, 2 products and 2 links", async () => {
@@ -94,7 +100,7 @@ describe("importYouCanOrder", () => {
       note: "Importée de YouCan #021",
     });
     expect(tables.products[1]).toMatchObject({
-      name: "Second product - Rouge / XL",
+      name: "Second product",
       price: 25,
       sku: "SKU-2",
       is_active: true,
@@ -103,7 +109,7 @@ describe("importYouCanOrder", () => {
       benefits: [],
       specifications: {},
     });
-    expect(tables.products[1].slug).toMatch(/^second-product-rouge-xl-\d{5}$/);
+    expect(tables.products[1].slug).toMatch(/^second-product-\d{5}$/);
     expect(tables.products[0].image_urls).toEqual([fixture.variants[0].variant.product.thumbnail]);
 
     expect(tables.youcan_orders[0]).toMatchObject({
@@ -240,12 +246,38 @@ describe("importYouCanOrder", () => {
       source: "YOUCAN",
       note: "Annulée dans YouCan",
     });
-    expect(tables.leads[0].status).toBe("CANCELLED");
+    // Une commande est livrée : le lead garde son statut.
+    expect(tables.leads[0].status).toBe("NEW");
     expect(tables.youcan_orders[0].status).toBe("cancelled");
     for (const entry of log.slice(before).filter((l) => l.op !== "insert")) expect(entry.filters.workspace_id).toBe(WS);
 
     // Une deuxième annulation ne fait plus rien.
     expect(await importYouCanOrder(db, conn, cancelled)).toEqual({ result: "duplicate", orderIds: [] });
+  });
+
+  it("cancels the lead when every linked order ends up CANCELLED", async () => {
+    const { db, tables, conn } = setup();
+    const first = await importYouCanOrder(db, conn, twoLineOrder());
+    const cancelled = twoLineOrder();
+    cancelled.status_object.slug = "canceled";
+    const r = await importYouCanOrder(db, conn, cancelled);
+    expect(r).toEqual({ result: "cancelled", orderIds: first.orderIds });
+    expect(tables.orders.map((o) => o.shipment_status)).toEqual(["CANCELLED", "CANCELLED"]);
+    expect(tables.leads[0].status).toBe("CANCELLED");
+  });
+
+  it("keeps the result imported and reports when afterPublicOrder fails", async () => {
+    afterPublicOrder.mockImplementation(async () => {
+      throw new Error("assign failed");
+    });
+    const { db, tables, conn } = setup();
+    const r = await importYouCanOrder(db, conn, twoLineOrder());
+    expect(r.result).toBe("imported");
+    expect(r.orderIds).toHaveLength(2);
+    expect(afterPublicOrder).toHaveBeenCalledTimes(2);
+    expect(reportError).toHaveBeenCalledTimes(2);
+    expect(reportError).toHaveBeenCalledWith(expect.objectContaining({ message: "assign failed" }), "youcan/import");
+    expect(tables.youcan_orders[0].status).toBe("imported");
   });
 
   it("marks the claimed row skipped/error and rethrows when a later step fails", async () => {

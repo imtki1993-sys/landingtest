@@ -53,6 +53,8 @@ describe("mapYouCanOrder", () => {
     const r: any = mapYouCanOrder(o);
     expect(r.lines).toHaveLength(2);
     expect(r.lines[1].name).toBe("Second product - Rouge / XL");
+    expect(r.lines[1].productName).toBe("Second product");
+    expect(r.lines[0].productName).toBe("Third product");
     expect(r.lines[1].sku).toBe("SKU-2");
     expect(r.lines[0].shippingPrice).toBe(30);
     expect(r.lines[0].discount).toBe(10);

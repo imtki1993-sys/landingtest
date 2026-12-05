@@ -3,6 +3,7 @@
 export type MappedLine = {
   youcanProductId: string;
   name: string;
+  productName: string;
   sku: string | null;
   image: string | null;
   unitPrice: number;
@@ -68,6 +69,7 @@ export function mapYouCanOrder(order: any): MappedOrder | { skip: "no_phone" | "
     lines.push({
       youcanProductId: productId,
       name: isDefault ? baseName : `${baseName} - ${values.join(" / ")}`,
+      productName: baseName,
       sku: orNull(variant.sku),
       image: orNull(product.thumbnail),
       unitPrice: money(it.price),
