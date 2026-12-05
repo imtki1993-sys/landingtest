@@ -39,6 +39,7 @@ describe("proxy (ex-middleware) — accès sans connexion", () => {
       ["/api/external-orders", "POST"],
       ["/api/external-orders", "OPTIONS"],
       ["/api/store-contact", "POST"],
+      ["/api/youcan/webhook/abc", "POST"],
       ["/api/cron/analytics-rollup", "GET"],
       ["/api/cron/ozon-sync", "GET"],
     ]) {
