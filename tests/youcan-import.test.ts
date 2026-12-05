@@ -1,0 +1,291 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import fixture from "./fixtures/youcan-order.json";
+import { fakeDb } from "./helpers/fake-db";
+
+const afterPublicOrder = vi.fn(async () => {});
+vi.mock("../lib/team", () => ({ afterPublicOrder: (...a: any[]) => (afterPublicOrder as any)(...a) }));
+
+import { importYouCanOrder } from "../lib/youcan/import-order";
+import { remainingOrderQuota } from "../lib/order-quota";
+
+const WS = "ws-1";
+const clone = () => JSON.parse(JSON.stringify(fixture));
+
+function twoLineOrder() {
+  const o = clone();
+  const v = JSON.parse(JSON.stringify(o.variants[0]));
+  v.price = 25;
+  v.quantity = 2;
+  v.variant.values = ["Rouge", "XL"];
+  v.variant.sku = "SKU-2";
+  v.variant.product.id = "prod-2";
+  v.variant.product.name = "Second product";
+  v.variant.product.thumbnail = null;
+  o.variants.push(v);
+  o.total = 90;
+  return o;
+}
+
+function setup(extra: Record<string, any[]> = {}) {
+  const conn: any = { id: "conn-1", workspace_id: WS, imported_count: 0, skipped_count: 0 };
+  const tables: Record<string, any[]> = {
+    youcan_connections: [{ ...conn }],
+    youcan_orders: [],
+    youcan_products: [],
+    products: [],
+    leads: [],
+    orders: [],
+    order_status_history: [],
+    workspace_subscriptions: [],
+    ...extra,
+  };
+  const { db, log } = fakeDb(tables, {
+    unique: {
+      youcan_orders: ["workspace_id", "youcan_order_id"],
+      youcan_products: ["workspace_id", "youcan_product_id"],
+    },
+  });
+  return { db, log, tables, conn };
+}
+
+beforeEach(() => afterPublicOrder.mockClear());
+
+describe("importYouCanOrder", () => {
+  it("imports a two-line order as 1 lead, 2 orders, 2 history rows, 2 products and 2 links", async () => {
+    const { db, log, tables, conn } = setup();
+    const r = await importYouCanOrder(db, conn, twoLineOrder());
+
+    expect(r.result).toBe("imported");
+    expect(r.orderIds).toHaveLength(2);
+    expect(tables.leads).toHaveLength(1);
+    expect(tables.orders).toHaveLength(2);
+    expect(tables.order_status_history).toHaveLength(2);
+    expect(tables.products).toHaveLength(2);
+    expect(tables.youcan_products).toHaveLength(2);
+    for (const t of ["leads", "orders", "order_status_history", "products", "youcan_products", "youcan_orders"])
+      for (const row of tables[t]) expect(row.workspace_id).toBe(WS);
+
+    const lead = tables.leads[0];
+    expect(lead).toMatchObject({
+      status: "NEW",
+      full_name: "Sara Alaoui",
+      phone_e164: "+212612345678",
+      quantity: 3,
+      unit_price: 40,
+      total_price: 90,
+      notes: "Commande YouCan #021",
+      offer_snapshot: { source: "youcan", youcan_order_id: fixture.id, ref: "021" },
+    });
+    expect(tables.orders[0]).toMatchObject({
+      lead_id: lead.id,
+      quantity: 1,
+      unit_price: 40,
+      subtotal: 40,
+      total: 40,
+      shipment_status: "PENDING",
+      payment_method: "COD",
+      carrier_payload: { source: "youcan", youcan_order_id: fixture.id, ref: "021" },
+    });
+    expect(tables.orders[1]).toMatchObject({ quantity: 2, unit_price: 25, subtotal: 50, total: 50 });
+    expect(tables.orders[0].order_number).toBeUndefined();
+    expect(tables.order_status_history[0]).toMatchObject({
+      source: "YOUCAN",
+      status: "CREATED",
+      note: "Importée de YouCan #021",
+    });
+    expect(tables.products[1]).toMatchObject({
+      name: "Second product - Rouge / XL",
+      price: 25,
+      sku: "SKU-2",
+      is_active: true,
+      image_urls: [],
+      features: [],
+      benefits: [],
+      specifications: {},
+    });
+    expect(tables.products[1].slug).toMatch(/^second-product-rouge-xl-\d{5}$/);
+    expect(tables.products[0].image_urls).toEqual([fixture.variants[0].variant.product.thumbnail]);
+
+    expect(tables.youcan_orders[0]).toMatchObject({
+      status: "imported",
+      connection_id: "conn-1",
+      youcan_ref: "021",
+      lead_id: lead.id,
+      order_ids: r.orderIds,
+    });
+    expect(tables.youcan_connections[0].imported_count).toBe(1);
+    expect(tables.youcan_connections[0].updated_at).toBeTruthy();
+    expect(conn.imported_count).toBe(1);
+    expect(afterPublicOrder).toHaveBeenCalledTimes(2);
+    expect(afterPublicOrder).toHaveBeenCalledWith(db, r.orderIds[0]);
+
+    // Isolation : chaque requête est filtrée par le workspace de la connexion (sauf les insertions).
+    for (const entry of log.filter((l) => l.op !== "insert")) expect(entry.filters.workspace_id).toBe(WS);
+  });
+
+  it("returns duplicate on a second import and creates nothing", async () => {
+    const { db, tables, conn } = setup();
+    await importYouCanOrder(db, conn, twoLineOrder());
+    const r = await importYouCanOrder(db, conn, twoLineOrder());
+    expect(r).toEqual({ result: "duplicate", orderIds: [] });
+    expect(tables.leads).toHaveLength(1);
+    expect(tables.orders).toHaveLength(2);
+    expect(tables.products).toHaveLength(2);
+    expect(tables.youcan_orders).toHaveLength(1);
+    expect(conn.imported_count).toBe(1);
+  });
+
+  it("returns duplicate when the claim insert hits the unique key (concurrent run)", async () => {
+    const { db, tables, conn } = setup();
+    const race: any = {
+      from: (t: string) => {
+        const q = db.from(t);
+        if (t !== "youcan_orders") return q;
+        // Le select ne voit rien, mais une autre exécution a déjà inséré la ligne.
+        return {
+          ...q,
+          select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
+          insert: (row: any) => {
+            tables.youcan_orders.push({ ...row, id: "other" });
+            return db.from(t).insert(row);
+          },
+        };
+      },
+    };
+    const r = await importYouCanOrder(race, conn, twoLineOrder());
+    expect(r).toEqual({ result: "duplicate", orderIds: [] });
+    expect(tables.leads).toHaveLength(0);
+  });
+
+  it("reuses the product_id of an existing link", async () => {
+    const productId = fixture.variants[0].variant.product.id;
+    const { db, tables, conn } = setup({
+      products: [{ id: "existing-product", workspace_id: WS, name: "Déjà là" }],
+      youcan_products: [{ workspace_id: WS, youcan_product_id: productId, product_id: "existing-product" }],
+    });
+    const r = await importYouCanOrder(db, conn, clone());
+    expect(r.result).toBe("imported");
+    expect(tables.products).toHaveLength(1);
+    expect(tables.orders[0].product_id).toBe("existing-product");
+    expect(tables.leads[0].product_id).toBe("existing-product");
+  });
+
+  it("does not reuse a link that belongs to another workspace", async () => {
+    const productId = fixture.variants[0].variant.product.id;
+    const { db, tables, conn } = setup({
+      youcan_products: [{ workspace_id: "ws-other", youcan_product_id: productId, product_id: "foreign" }],
+    });
+    await importYouCanOrder(db, conn, clone());
+    expect(tables.orders[0].product_id).not.toBe("foreign");
+    expect(tables.products).toHaveLength(1);
+  });
+
+  it("skips with reason quota when the remaining quota is below the number of lines", async () => {
+    const { db, tables, conn } = setup({
+      workspace_subscriptions: [{ workspace_id: WS, status: "active", order_monthly_limit: 1 }],
+    });
+    const r = await importYouCanOrder(db, conn, twoLineOrder());
+    expect(r).toEqual({ result: "skipped", orderIds: [] });
+    expect(tables.youcan_orders[0]).toMatchObject({ status: "skipped", reason: "quota" });
+    expect(tables.leads).toHaveLength(0);
+    expect(tables.orders).toHaveLength(0);
+    expect(tables.products).toHaveLength(0);
+    expect(conn.skipped_count).toBe(1);
+    expect(tables.youcan_connections[0].skipped_count).toBe(1);
+  });
+
+  it("skips with reason no_phone when the order has no phone", async () => {
+    const o = clone();
+    o.customer.phone = null;
+    if (o.shipping?.address) o.shipping.address.phone = null;
+    const { db, tables, conn } = setup();
+    const r = await importYouCanOrder(db, conn, o);
+    expect(r).toEqual({ result: "skipped", orderIds: [] });
+    expect(tables.youcan_orders[0]).toMatchObject({ workspace_id: WS, status: "skipped", reason: "no_phone" });
+    expect(tables.leads).toHaveLength(0);
+    expect(conn.skipped_count).toBe(1);
+    // Rejouer une commande déjà ignorée : duplicate.
+    expect(await importYouCanOrder(db, conn, o)).toEqual({ result: "duplicate", orderIds: [] });
+    expect(conn.skipped_count).toBe(1);
+  });
+
+  it("records a cancelled order that was never imported as skipped/cancelled and creates nothing", async () => {
+    const o = clone();
+    o.status_object.slug = "canceled";
+    const { db, tables, conn } = setup();
+    const r = await importYouCanOrder(db, conn, o);
+    expect(r).toEqual({ result: "skipped", orderIds: [] });
+    expect(tables.youcan_orders[0]).toMatchObject({ status: "skipped", reason: "cancelled" });
+    expect(tables.leads).toHaveLength(0);
+    expect(tables.orders).toHaveLength(0);
+  });
+
+  it("cancels PENDING orders of an imported order and leaves a DELIVERED one unchanged", async () => {
+    const { db, log, tables, conn } = setup();
+    const first = await importYouCanOrder(db, conn, twoLineOrder());
+    tables.orders[1].shipment_status = "DELIVERED";
+    const cancelled = twoLineOrder();
+    cancelled.status_object.slug = "canceled";
+    const before = log.length;
+
+    const r = await importYouCanOrder(db, conn, cancelled);
+    expect(r).toEqual({ result: "cancelled", orderIds: [first.orderIds[0]] });
+    expect(tables.orders[0].shipment_status).toBe("CANCELLED");
+    expect(tables.orders[1].shipment_status).toBe("DELIVERED");
+    const history = tables.order_status_history.filter((h) => h.status === "CANCELLED");
+    expect(history).toHaveLength(1);
+    expect(history[0]).toMatchObject({
+      workspace_id: WS,
+      order_id: first.orderIds[0],
+      source: "YOUCAN",
+      note: "Annulée dans YouCan",
+    });
+    expect(tables.leads[0].status).toBe("CANCELLED");
+    expect(tables.youcan_orders[0].status).toBe("cancelled");
+    for (const entry of log.slice(before).filter((l) => l.op !== "insert")) expect(entry.filters.workspace_id).toBe(WS);
+
+    // Une deuxième annulation ne fait plus rien.
+    expect(await importYouCanOrder(db, conn, cancelled)).toEqual({ result: "duplicate", orderIds: [] });
+  });
+
+  it("marks the claimed row skipped/error and rethrows when a later step fails", async () => {
+    const { db, tables, conn } = setup();
+    const failing: any = {
+      from: (t: string) =>
+        t === "leads"
+          ? { insert: () => ({ select: () => ({ single: async () => ({ data: null, error: { message: "boom" } }) }) }) }
+          : db.from(t),
+    };
+    await expect(importYouCanOrder(failing, conn, clone())).rejects.toMatchObject({ message: "boom" });
+    expect(tables.youcan_orders[0]).toMatchObject({ status: "skipped", reason: "error" });
+    expect(afterPublicOrder).not.toHaveBeenCalled();
+  });
+});
+
+describe("remainingOrderQuota", () => {
+  it("returns null without a limit", async () => {
+    const { db } = setup();
+    expect(await remainingOrderQuota(db, WS)).toBeNull();
+  });
+
+  it("returns 0 when the subscription is not active or trialing", async () => {
+    const { db } = setup({
+      workspace_subscriptions: [{ workspace_id: WS, status: "past_due", order_monthly_limit: 0 }],
+    });
+    expect(await remainingOrderQuota(db, WS)).toBe(0);
+  });
+
+  it("subtracts this month's orders of the workspace from the limit", async () => {
+    const now = new Date().toISOString();
+    const { db } = setup({
+      workspace_subscriptions: [{ workspace_id: WS, status: "trialing", order_monthly_limit: 5 }],
+      orders: [
+        { workspace_id: WS, created_at: now },
+        { workspace_id: WS, created_at: now },
+        { workspace_id: WS, created_at: "2000-01-01T00:00:00.000Z" },
+        { workspace_id: "ws-other", created_at: now },
+      ],
+    });
+    expect(await remainingOrderQuota(db, WS)).toBe(3);
+  });
+});
