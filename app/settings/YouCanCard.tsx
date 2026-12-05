@@ -1,10 +1,11 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type Connection = {
-  status: "connected" | "importing" | "needs_reconnect" | "disconnected" | string;
+  status: "connected" | "importing" | "needs_reconnect" | "disconnected";
   store_slug: string | null;
   last_synced_at: string | null;
+  last_error: string | null;
   imported_count: number | null;
   skipped_count: number | null;
 };
@@ -26,16 +27,25 @@ export default function YouCanCard() {
   const [conn, setConn] = useState<Connection | null>(null),
     [loaded, setLoaded] = useState(false),
     [busy, setBusy] = useState(false),
-    [notice, setNotice] = useState("");
+    [notice, setNotice] = useState(""),
+    [loadError, setLoadError] = useState(false),
+    loadedOnce = useRef(false);
 
   const load = useCallback(async () => {
+    let ok = false;
     try {
       const r = await fetch("/api/youcan");
       const x = await r.json();
-      if (r.ok) setConn(x.connection || null);
+      if (r.ok) {
+        ok = true;
+        setConn(x.connection || null);
+      }
     } catch {
       // erreur réseau: on garde l'état actuel
     }
+    if (ok) loadedOnce.current = true;
+    // Seul l'échec du premier chargement s'affiche ; un échec pendant le suivi garde l'état connu.
+    setLoadError(!loadedOnce.current);
     setLoaded(true);
   }, []);
 
@@ -81,6 +91,11 @@ export default function YouCanCard() {
         <p>{imported} commandes importées</p>
         {skipped > 0 && <p>{skipped} ignorées</p>}
       </>
+    ),
+    disconnectButton = (
+      <button type="button" className="settings-save" disabled={busy} onClick={disconnect} style={{ marginTop: 8 }}>
+        Déconnecter
+      </button>
     );
 
   return (
@@ -89,6 +104,8 @@ export default function YouCanCard() {
       {notice && <p role="status">{notice}</p>}
       {!loaded ? (
         <p>Chargement...</p>
+      ) : loadError ? (
+        <p>Impossible de charger l&apos;état YouCan.</p>
       ) : !conn || conn.status === "disconnected" ? (
         <>
           <p>Recevez automatiquement les commandes de votre boutique YouCan dans Commandes.</p>
@@ -104,9 +121,12 @@ export default function YouCanCard() {
       ) : conn.status === "needs_reconnect" ? (
         <>
           <p>La connexion a expiré</p>
-          <a className="settings-save" href="/api/youcan/connect" style={linkStyle}>
-            Reconnecter YouCan
-          </a>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <a className="settings-save" href="/api/youcan/connect" style={linkStyle}>
+              Reconnecter YouCan
+            </a>
+            {disconnectButton}
+          </div>
         </>
       ) : (
         <>
@@ -118,18 +138,13 @@ export default function YouCanCard() {
               {new Date(conn.last_synced_at).toLocaleString("fr-MA", { timeZone: "Africa/Casablanca" })}
             </small>
           )}
-          <div>
-            <button
-              type="button"
-              className="settings-save"
-              disabled={busy}
-              onClick={disconnect}
-              style={{ marginTop: 8 }}
-            >
-              Déconnecter
-            </button>
-          </div>
+          <div>{disconnectButton}</div>
         </>
+      )}
+      {loaded && !loadError && conn && conn.status !== "disconnected" && conn.last_error && (
+        <p>
+          <small>{conn.last_error}</small>
+        </p>
       )}
     </section>
   );

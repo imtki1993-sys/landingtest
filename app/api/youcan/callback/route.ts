@@ -31,6 +31,9 @@ export async function GET(req: Request) {
       .upsert(
         {
           workspace_id: workspaceId,
+          // Peut être une autre boutique : le webhook réapprend store_id au premier appel.
+          store_id: null,
+          store_slug: null,
           access_token_enc: encryptIntegrationSecret(tokens.accessToken),
           refresh_token_enc: tokens.refreshToken ? encryptIntegrationSecret(tokens.refreshToken) : null,
           token_expires_at: tokens.expiresAt,

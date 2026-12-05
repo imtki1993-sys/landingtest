@@ -7,9 +7,13 @@ const reportError = vi.fn();
 vi.mock("../lib/monitoring", () => ({ reportError: (...a: any[]) => reportError(...a) }));
 const listOrders = vi.fn();
 const refreshConnection = vi.fn();
+const subscribe = vi.fn();
+const unsubscribe = vi.fn();
 vi.mock("../lib/youcan/client", () => ({
   listOrders: (...a: any[]) => listOrders(...a),
   refreshConnection: (...a: any[]) => refreshConnection(...a),
+  subscribe: (...a: any[]) => subscribe(...a),
+  unsubscribe: (...a: any[]) => unsubscribe(...a),
 }));
 const importYouCanOrder = vi.fn();
 vi.mock("../lib/youcan/import-order", () => ({ importYouCanOrder: (...a: any[]) => importYouCanOrder(...a) }));
@@ -28,6 +32,7 @@ const conn = (over: any = {}) => ({
   backfill_page: 1,
   updated_at: "2026-12-01T00:00:00Z",
   token_expires_at: null,
+  hook_ids: ["h1", "h2"],
   ...over,
 });
 let tables: Record<string, any[]>;
@@ -38,6 +43,12 @@ beforeEach(() => {
   tables = { youcan_connections: [conn()] };
   db = fakeDb(tables).db;
   importYouCanOrder.mockResolvedValue({ result: "imported", orderIds: ["x"] });
+  listOrders.mockReset();
+  listOrders.mockResolvedValue({ orders: [], totalPages: 1 });
+  subscribe.mockReset();
+  subscribe.mockImplementation(async (_s: any, _c: any, event: string) => `hook-${event}`);
+  unsubscribe.mockReset();
+  unsubscribe.mockResolvedValue(undefined);
 });
 
 describe("cron youcan-sync", () => {
@@ -180,5 +191,90 @@ describe("cron youcan-sync", () => {
     expect(row().status).toBe("importing");
     expect(row().last_synced_at).toBeTruthy();
     expect(refreshed).toEqual(["c2"]);
+  });
+
+  it("filet de securite : importe la page 1 des connexions connectees sans toucher a la page ni au statut", async () => {
+    tables.youcan_connections = [conn({ id: "c1", status: "connected", backfill_page: 4 })];
+    listOrders.mockResolvedValue({
+      orders: [
+        { id: "a", created_at: "2026-12-04T00:00:00Z" },
+        { id: "b", created_at: "2026-12-04T00:00:00Z" },
+        { id: "c", created_at: "2026-12-04T00:00:00Z" },
+      ],
+      totalPages: 9,
+    });
+    importYouCanOrder
+      .mockResolvedValueOnce({ result: "imported", orderIds: ["x"] })
+      .mockResolvedValueOnce({ result: "duplicate", orderIds: [] })
+      .mockResolvedValueOnce({ result: "skipped", orderIds: [] });
+    const body = await (await call()).json();
+    expect(body).toMatchObject({ ok: true, imported: 1, skipped: 1 });
+    expect(listOrders).toHaveBeenCalledTimes(1);
+    expect(listOrders.mock.calls[0][1].id).toBe("c1");
+    expect(listOrders.mock.calls[0][2]).toBe(1);
+    expect(row().backfill_page).toBe(4);
+    expect(row().status).toBe("connected");
+    expect(subscribe).not.toHaveBeenCalled();
+  });
+
+  it("filet de securite : une connexion terminee dans ce passage n'est pas relue", async () => {
+    listOrders.mockResolvedValue({ orders: [{ id: "a", created_at: "2026-12-04T00:00:00Z" }], totalPages: 1 });
+    await call();
+    expect(row().status).toBe("connected");
+    expect(listOrders).toHaveBeenCalledTimes(1);
+  });
+
+  it("filet de securite : continue apres un echec de liste ou d'import", async () => {
+    tables.youcan_connections = [
+      conn({ id: "c1", status: "connected" }),
+      conn({ id: "c2", status: "connected", updated_at: "2026-12-02T00:00:00Z" }),
+    ];
+    listOrders
+      .mockRejectedValueOnce(new Error("youcan_http_500"))
+      .mockResolvedValueOnce({ orders: [{ id: "a" }, { id: "b" }], totalPages: 1 });
+    importYouCanOrder
+      .mockRejectedValueOnce(new Error("boom"))
+      .mockResolvedValueOnce({ result: "imported", orderIds: ["x"] });
+    const res = await call();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ imported: 1, skipped: 1 });
+    expect(reportError).toHaveBeenCalledTimes(2);
+    expect(row("c1").last_error).toBeUndefined();
+  });
+
+  it("reessaie l'abonnement aux webhooks quand hook_ids est vide", async () => {
+    tables.youcan_connections = [
+      conn({ id: "c1", status: "connected", hook_ids: [], last_error: "Webhooks YouCan non enregistrés" }),
+      conn({ id: "c2", status: "connected", workspace_id: "w2", hook_ids: ["h9"] }),
+    ];
+    await call();
+    expect(subscribe.mock.calls.map((c) => [c[1].id, c[2]])).toEqual([
+      ["c1", "order.created"],
+      ["c1", "order.updated"],
+    ]);
+    expect(row("c1").hook_ids).toEqual(["hook-order.created", "hook-order.updated"]);
+    expect(row("c1").last_error).toBeNull();
+    expect(row("c1").updated_at).not.toBe("2026-12-01T00:00:00Z");
+    expect(row("c2").hook_ids).toEqual(["h9"]);
+  });
+
+  it("garde l'erreur webhooks et la signale si l'abonnement echoue encore", async () => {
+    tables.youcan_connections = [conn({ id: "c1", status: "connected", hook_ids: [] })];
+    subscribe.mockResolvedValueOnce("hook-1").mockRejectedValueOnce(new Error("youcan_http_500"));
+    await call();
+    expect(row().hook_ids).toEqual([]);
+    expect(row().last_error).toBe("Webhooks YouCan non enregistrés");
+    expect(unsubscribe.mock.calls.map((c) => c[2])).toEqual(["hook-1"]);
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), "api/cron/youcan-sync");
+  });
+
+  it("l'import de l'historique n'efface pas l'erreur webhooks tant que hook_ids est vide", async () => {
+    tables.youcan_connections = [conn({ hook_ids: [], last_error: "Webhooks YouCan non enregistrés" })];
+    subscribe.mockRejectedValue(new Error("youcan_http_500"));
+    listOrders.mockResolvedValue({ orders: [{ id: "a", created_at: "2026-12-04T00:00:00Z" }], totalPages: 3 });
+    await call();
+    expect(row().backfill_page).toBe(2);
+    expect(row().last_error).toBe("Webhooks YouCan non enregistrés");
+    expect(subscribe).toHaveBeenCalled();
   });
 });

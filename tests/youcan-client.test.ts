@@ -109,6 +109,18 @@ describe("tokens", () => {
     );
     expect((await refreshTokens("r")).refreshToken).toBeNull();
   });
+  it("stores no expiry when expires_in is missing or not positive", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json({ access_token: "a" })),
+    );
+    expect((await refreshTokens("r")).expiresAt).toBeNull();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json({ access_token: "a", expires_in: 0 })),
+    );
+    expect((await exchangeCode("c")).expiresAt).toBeNull();
+  });
   it("throws on non-2xx with the status", async () => {
     vi.stubGlobal(
       "fetch",
@@ -145,8 +157,17 @@ describe("youcanApi", () => {
     expect(decryptIntegrationSecret(stored.access_token_enc)).toBe("new-access");
     expect(stored.updated_at).not.toBe("2026-01-01T00:00:00Z");
   });
-  it("refreshes first when expiring within 24h and keeps old refresh token if omitted", async () => {
-    const { conn, db } = setup({ token_expires_at: new Date(Date.now() + 3600_000).toISOString() });
+  it("does not refresh first when the expiry is unknown or more than 5 minutes away", async () => {
+    for (const token_expires_at of [null, new Date(Date.now() + 3600_000).toISOString()]) {
+      const { conn, db } = setup({ token_expires_at });
+      const f = vi.fn(async () => json({ ok: 1 }));
+      vi.stubGlobal("fetch", f);
+      await youcanApi(db, conn, "/orders");
+      expect((f.mock.calls as any[]).map((c) => c[0])).toEqual(["https://api.youcan.shop/orders"]);
+    }
+  });
+  it("refreshes first when expiring within 5 minutes and keeps old refresh token if omitted", async () => {
+    const { conn, db } = setup({ token_expires_at: new Date(Date.now() + 120_000).toISOString() });
     const f = vi.fn(async (url: string) =>
       url.endsWith("/oauth/token") ? json({ expires_in: 1000, access_token: "fresh" }) : json({ ok: 1 }),
     );
@@ -180,6 +201,56 @@ describe("youcanApi", () => {
 });
 
 describe("refreshConnection", () => {
+  it("adopts tokens rotated by another process instead of marking needs_reconnect", async () => {
+    const { conn, db, log } = setup();
+    const rotatedAccess = encryptIntegrationSecret("other-access");
+    const rotatedRefresh = encryptIntegrationSecret("other-refresh");
+    const later = new Date(Date.now() + 5 * 86400_000).toISOString();
+    Object.assign((await db.from("youcan_connections").select("*").eq("id", "c1").single()).data, {
+      access_token_enc: rotatedAccess,
+      refresh_token_enc: rotatedRefresh,
+      token_expires_at: later,
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json({}, 400)),
+    );
+    const before = log.length;
+    await expect(refreshConnection(db, conn)).resolves.toBeUndefined();
+    const reread = log.slice(before).find((l) => l.op === "select")!;
+    expect(reread.filters).toEqual({ id: "c1", workspace_id: "w1" });
+    expect(conn.access_token_enc).toBe(rotatedAccess);
+    expect(conn.refresh_token_enc).toBe(rotatedRefresh);
+    expect(conn.token_expires_at).toBe(later);
+    expect(conn.status).toBe("connected");
+    const row = (await db.from("youcan_connections").select("*").eq("id", "c1").single()).data;
+    expect(row.status).toBe("connected");
+    expect(log.some((l) => l.op === "update")).toBe(false);
+  });
+  it("sets a needs_reconnect connection back to connected after a successful refresh", async () => {
+    const { conn, db } = setup({ status: "needs_reconnect" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json({ expires_in: 1000, access_token: "a2" })),
+    );
+    await refreshConnection(db, conn);
+    const row = (await db.from("youcan_connections").select("*").eq("id", "c1").single()).data;
+    expect(row.status).toBe("connected");
+    expect(conn.status).toBe("connected");
+  });
+  it("treats 408 and 429 as transient", async () => {
+    for (const code of [408, 429]) {
+      const { conn, db } = setup();
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => json({}, code)),
+      );
+      await expect(refreshConnection(db, conn)).rejects.toThrow(String(code));
+      const row = (await db.from("youcan_connections").select("*").eq("id", "c1").single()).data;
+      expect(row.status).toBe("connected");
+      expect(conn.status).toBe("connected");
+    }
+  });
   it("saves refreshed tokens encrypted, filtered by id and workspace", async () => {
     const { conn, db, log } = setup();
     vi.stubGlobal(

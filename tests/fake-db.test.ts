@@ -84,3 +84,33 @@ describe("fakeDb filters and count", () => {
     expect(ord.data.map((r: any) => r.id)).toEqual(["4", "3"]);
   });
 });
+
+describe("fakeDb delete", () => {
+  it("deletes only the rows matching eq and in filters", async () => {
+    const tables = {
+      d: [
+        { id: "1", workspace_id: "w1" },
+        { id: "2", workspace_id: "w1" },
+        { id: "3", workspace_id: "w2" },
+        { id: "4", workspace_id: "w1" },
+      ],
+    };
+    const { db, log } = fakeDb(tables);
+    const res = await (db as any).from("d").delete().eq("workspace_id", "w1").in("id", ["1", "3", "4"]);
+    expect(res.error).toBeNull();
+    expect(tables.d.map((r) => r.id)).toEqual(["2", "3"]);
+    expect(log.at(-1)).toMatchObject({ table: "d", op: "delete", filters: { workspace_id: "w1" } });
+  });
+
+  it("matches null with is", async () => {
+    const tables = {
+      d: [
+        { id: "1", t: null },
+        { id: "2", t: "x" },
+      ],
+    };
+    const { db } = fakeDb(tables);
+    const res = await (db as any).from("d").select("id").is("t", null);
+    expect(res.data.map((r: any) => r.id)).toEqual(["1"]);
+  });
+});

@@ -109,7 +109,7 @@ describe("importYouCanOrder", () => {
       benefits: [],
       specifications: {},
     });
-    expect(tables.products[1].slug).toMatch(/^second-product-\d{5}$/);
+    expect(tables.products[1].slug).toMatch(/^second-product-\d{5}-[a-z0-9]{4}$/);
     expect(tables.products[0].image_urls).toEqual([fixture.variants[0].variant.product.thumbnail]);
 
     expect(tables.youcan_orders[0]).toMatchObject({
@@ -190,7 +190,9 @@ describe("importYouCanOrder", () => {
     const { db, tables, conn } = setup({
       workspace_subscriptions: [{ workspace_id: WS, status: "active", order_monthly_limit: 1 }],
     });
-    const r = await importYouCanOrder(db, conn, twoLineOrder());
+    const o = twoLineOrder();
+    o.created_at = new Date().toISOString();
+    const r = await importYouCanOrder(db, conn, o);
     expect(r).toEqual({ result: "skipped", orderIds: [] });
     expect(tables.youcan_orders[0]).toMatchObject({ status: "skipped", reason: "quota" });
     expect(tables.leads).toHaveLength(0);
@@ -280,7 +282,7 @@ describe("importYouCanOrder", () => {
     expect(tables.youcan_orders[0].status).toBe("imported");
   });
 
-  it("marks the claimed row skipped/error and rethrows when a later step fails", async () => {
+  it("cleans up the lead and claim and rethrows when the lead insert fails, so a retry can import", async () => {
     const { db, tables, conn } = setup();
     const failing: any = {
       from: (t: string) =>
@@ -289,8 +291,132 @@ describe("importYouCanOrder", () => {
           : db.from(t),
     };
     await expect(importYouCanOrder(failing, conn, clone())).rejects.toMatchObject({ message: "boom" });
-    expect(tables.youcan_orders[0]).toMatchObject({ status: "skipped", reason: "error" });
+    expect(tables.youcan_orders).toHaveLength(0);
+    expect(tables.products).toHaveLength(1);
+    expect(tables.youcan_products).toHaveLength(1);
     expect(afterPublicOrder).not.toHaveBeenCalled();
+    // Nouvel essai : la commande est importée normalement.
+    const r = await importYouCanOrder(db, conn, clone());
+    expect(r.result).toBe("imported");
+    expect(tables.leads).toHaveLength(1);
+  });
+
+  it("deletes created orders, history and lead when a late step fails", async () => {
+    const { db, log, tables, conn } = setup();
+    const failing: any = {
+      from: (t: string) =>
+        t === "order_status_history"
+          ? { ...db.from(t), insert: async () => ({ data: null, error: { message: "history down" } }) }
+          : db.from(t),
+    };
+    const before = log.length;
+    await expect(importYouCanOrder(failing, conn, twoLineOrder())).rejects.toMatchObject({ message: "history down" });
+    expect(tables.orders).toHaveLength(0);
+    expect(tables.leads).toHaveLength(0);
+    expect(tables.youcan_orders).toHaveLength(0);
+    expect(tables.products).toHaveLength(2);
+    expect(tables.youcan_products).toHaveLength(2);
+    expect(conn.imported_count).toBe(0);
+    const deletes = log.slice(before).filter((l) => l.op === "delete");
+    expect(deletes.map((d) => d.table)).toEqual(["order_status_history", "orders", "leads", "youcan_orders"]);
+    for (const d of deletes) expect(d.filters.workspace_id).toBe(WS);
+  });
+
+  it("reports a cleanup failure, keeps the claim and rethrows the original error", async () => {
+    const { db, tables, conn } = setup();
+    const failing: any = {
+      from: (t: string) => {
+        if (t === "order_status_history")
+          return { ...db.from(t), insert: async () => ({ data: null, error: { message: "history down" } }) };
+        if (t === "orders")
+          return {
+            ...db.from(t),
+            delete: () => ({ eq: () => ({ in: async () => ({ error: { message: "delete down" } }) }) }),
+          };
+        return db.from(t);
+      },
+    };
+    await expect(importYouCanOrder(failing, conn, clone())).rejects.toMatchObject({ message: "history down" });
+    expect(reportError).toHaveBeenCalledWith(expect.objectContaining({ message: "delete down" }), "youcan/import");
+    expect(tables.youcan_orders).toHaveLength(1);
+  });
+
+  it("dates the lead and orders with the YouCan order date and skips the quota for previous months", async () => {
+    const { db, tables, conn } = setup({
+      workspace_subscriptions: [{ workspace_id: WS, status: "active", order_monthly_limit: 1 }],
+    });
+    const r = await importYouCanOrder(db, conn, twoLineOrder());
+    expect(r.result).toBe("imported");
+    const date = new Date(fixture.created_at).toISOString();
+    expect(tables.leads[0].created_at).toBe(date);
+    expect(tables.orders.map((o) => o.created_at)).toEqual([date, date]);
+  });
+
+  it("falls back to now when the YouCan date is missing or invalid", async () => {
+    const { db, tables, conn } = setup();
+    const o = clone();
+    o.created_at = "pas une date";
+    const t0 = Date.now();
+    await importYouCanOrder(db, conn, o);
+    const stamp = new Date(tables.leads[0].created_at).getTime();
+    expect(stamp).toBeGreaterThanOrEqual(t0 - 1000);
+    expect(new Date(tables.orders[0].created_at).getTime()).toBeGreaterThanOrEqual(t0 - 1000);
+  });
+
+  it("leaves a PENDING order that already has a tracking number untouched on cancel", async () => {
+    const { db, log, tables, conn } = setup();
+    const first = await importYouCanOrder(db, conn, twoLineOrder());
+    tables.orders[1].tracking_number = "OZ123";
+    const cancelled = twoLineOrder();
+    cancelled.status_object.slug = "canceled";
+    const before = log.length;
+    const r = await importYouCanOrder(db, conn, cancelled);
+    expect(r).toEqual({ result: "cancelled", orderIds: [first.orderIds[0]] });
+    expect(tables.orders[0].shipment_status).toBe("CANCELLED");
+    expect(tables.orders[1].shipment_status).toBe("PENDING");
+    expect(tables.leads[0].status).toBe("NEW");
+    const upd = log.slice(before).find((l) => l.table === "orders" && l.op === "update")!;
+    expect(upd.filters).toMatchObject({ workspace_id: WS, shipment_status: "PENDING", tracking_number: null });
+  });
+
+  it("returns duplicate without changes when a cancel arrives while the import is in progress", async () => {
+    const o = clone();
+    const { db, tables, conn } = setup({
+      youcan_orders: [{ id: "row-1", workspace_id: WS, youcan_order_id: String(o.id), status: "imported" }],
+    });
+    o.status_object.slug = "canceled";
+    expect(await importYouCanOrder(db, conn, o)).toEqual({ result: "duplicate", orderIds: [] });
+    expect(tables.youcan_orders[0].status).toBe("imported");
+    expect(tables.order_status_history).toHaveLength(0);
+  });
+
+  it("sets status imported in the final row update", async () => {
+    const { db, conn } = setup();
+    const patches: any[] = [];
+    const spy: any = {
+      from: (t: string) => {
+        const q = db.from(t);
+        if (t !== "youcan_orders") return q;
+        return { ...q, update: (patch: any) => (patches.push(patch), q.update(patch)) };
+      },
+    };
+    const r = await importYouCanOrder(spy, conn, clone());
+    expect(patches).toEqual([{ status: "imported", lead_id: expect.any(String), order_ids: r.orderIds }]);
+  });
+
+  it("still runs afterPublicOrder and reports when the counter update fails", async () => {
+    const { db, tables, conn } = setup();
+    const failing: any = {
+      from: (t: string) =>
+        t === "youcan_connections"
+          ? { update: () => ({ eq: () => ({ eq: async () => ({ error: { message: "counter down" } }) }) }) }
+          : db.from(t),
+    };
+    const r = await importYouCanOrder(failing, conn, twoLineOrder());
+    expect(r.result).toBe("imported");
+    expect(afterPublicOrder).toHaveBeenCalledTimes(2);
+    expect(reportError).toHaveBeenCalledWith(expect.objectContaining({ message: "counter down" }), "youcan/import");
+    expect(tables.youcan_orders[0].status).toBe("imported");
   });
 });
 

@@ -22,6 +22,28 @@ function slugify(v: string) {
   );
 }
 
+// Suffixe court pour éviter les collisions de slug entre deux imports simultanés.
+function slugSuffix() {
+  const rand = Array.from(
+    { length: 4 },
+    () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)],
+  ).join("");
+  return Date.now().toString().slice(-5) + "-" + rand;
+}
+
+// Date de la commande YouCan (ISO) ; maintenant si absente ou invalide.
+function orderDate(v: string | null | undefined) {
+  const t = v ? Date.parse(v) : NaN;
+  return new Date(Number.isFinite(t) ? t : Date.now()).toISOString();
+}
+
+function monthStartUtc() {
+  const d = new Date();
+  d.setUTCDate(1);
+  d.setUTCHours(0, 0, 0, 0);
+  return d;
+}
+
 const lineTotal = (l: MappedLine) => Math.max(0, l.unitPrice * l.quantity + l.shippingPrice - l.discount);
 
 async function bump(s: any, conn: YouCanConnectionRow, field: "imported_count" | "skipped_count") {
@@ -68,7 +90,7 @@ async function productFor(s: any, ws: string, line: MappedLine, currency: string
     .insert({
       workspace_id: ws,
       name: line.productName,
-      slug: slugify(line.productName) + "-" + Date.now().toString().slice(-5),
+      slug: slugify(line.productName) + "-" + slugSuffix(),
       sku: line.sku,
       price: line.unitPrice,
       currency,
@@ -95,7 +117,10 @@ async function productFor(s: any, ws: string, line: MappedLine, currency: string
   return again.product_id;
 }
 
-async function createOrders(s: any, ws: string, m: MappedOrder) {
+type Created = { leadId: string | null; orderIds: string[] };
+
+// Remplit `created` au fur et à mesure, pour pouvoir nettoyer en cas d'échec.
+async function createOrders(s: any, ws: string, m: MappedOrder, createdAt: string, created: Created) {
   const productIds: string[] = [];
   for (const line of m.lines) productIds.push(await productFor(s, ws, line, m.currency));
   const first = m.lines[0];
@@ -120,11 +145,13 @@ async function createOrders(s: any, ws: string, m: MappedOrder) {
       status: "NEW",
       notes: `Commande YouCan #${m.ref}`,
       offer_snapshot: snapshot,
+      created_at: createdAt,
     })
     .select("id")
     .single();
   if (le) throw le;
-  const orderIds: string[] = [];
+  created.leadId = lead.id;
+  const orderIds = created.orderIds;
   for (const [i, line] of m.lines.entries()) {
     const { data: order, error: oe } = await s
       .from("orders")
@@ -142,6 +169,7 @@ async function createOrders(s: any, ws: string, m: MappedOrder) {
         shipment_status: "PENDING",
         payment_method: "COD",
         carrier_payload: snapshot,
+        created_at: createdAt,
       })
       .select("id")
       .single();
@@ -158,23 +186,46 @@ async function createOrders(s: any, ws: string, m: MappedOrder) {
     })),
   );
   if (he) throw he;
-  return { leadId: lead.id as string, orderIds };
+}
+
+// Nettoyage après un échec : retire ce qui a été créé puis la réservation, pour qu'un nouvel essai réimporte.
+// S'arrête au premier échec (la réservation reste alors, évitant un doublon) ; produits et liens sont conservés.
+async function rollback(s: any, ws: string, rowId: string, created: Created) {
+  const steps: (() => PromiseLike<{ error: any }>)[] = [];
+  if (created.orderIds.length) {
+    steps.push(() => s.from("order_status_history").delete().eq("workspace_id", ws).in("order_id", created.orderIds));
+    steps.push(() => s.from("orders").delete().eq("workspace_id", ws).in("id", created.orderIds));
+  }
+  if (created.leadId) steps.push(() => s.from("leads").delete().eq("workspace_id", ws).eq("id", created.leadId));
+  steps.push(() => s.from("youcan_orders").delete().eq("workspace_id", ws).eq("id", rowId));
+  try {
+    for (const step of steps) {
+      const { error } = await step();
+      if (error) throw error;
+    }
+  } catch (e) {
+    reportError(e, "youcan/import");
+  }
 }
 
 async function cancelImported(s: any, ws: string, row: any, m: MappedOrder): Promise<ImportResult> {
   const { data: orders, error } = await s
     .from("orders")
-    .select("id,shipment_status")
+    .select("id,shipment_status,tracking_number")
     .eq("workspace_id", ws)
-    .in("id", row.order_ids || []);
+    .in("id", row.order_ids);
   if (error) throw error;
-  const pending = (orders || []).filter((o: any) => o.shipment_status === "PENDING").map((o: any) => o.id);
+  // Une commande avec numéro de suivi est déjà chez Ozon : on n'y touche pas.
+  const pending = (orders || [])
+    .filter((o: any) => o.shipment_status === "PENDING" && o.tracking_number == null)
+    .map((o: any) => o.id);
   if (pending.length) {
     const { error: ue } = await s
       .from("orders")
       .update({ shipment_status: "CANCELLED" })
       .eq("workspace_id", ws)
       .eq("shipment_status", "PENDING")
+      .is("tracking_number", null)
       .in("id", pending);
     if (ue) throw ue;
     const { error: he } = await s.from("order_status_history").insert(
@@ -223,7 +274,9 @@ export async function importYouCanOrder(s: any, conn: YouCanConnectionRow, order
     .maybeSingle();
   if (ee) throw ee;
   if (existing) {
-    return mapped.cancelled && existing.status === "imported" ? cancelImported(s, ws, existing, mapped) : DUPLICATE;
+    // order_ids vide : l'import est encore en cours, l'annulation sera vue au prochain passage.
+    if (!mapped.cancelled || existing.status !== "imported" || !existing.order_ids?.length) return DUPLICATE;
+    return cancelImported(s, ws, existing, mapped);
   }
 
   const base = { youcan_order_id: youcanOrderId, youcan_ref: mapped.ref, youcan_updated_at: mapped.updatedAt || null };
@@ -236,25 +289,29 @@ export async function importYouCanOrder(s: any, conn: YouCanConnectionRow, order
   const rowId = await claim(s, conn, { ...base, status: "imported" });
   if (!rowId) return DUPLICATE;
 
-  let created: { leadId: string; orderIds: string[] };
+  const createdAt = orderDate(mapped.createdAt);
+  const created: Created = { leadId: null, orderIds: [] };
   try {
-    const remaining = await remainingOrderQuota(s, ws);
-    if (remaining !== null && remaining < mapped.lines.length) {
-      await updateRow(s, ws, rowId, { status: "skipped", reason: "quota" });
-      await bump(s, conn, "skipped_count");
-      return SKIPPED;
+    // Le quota mensuel ne concerne que les commandes datées de ce mois-ci.
+    if (new Date(createdAt) >= monthStartUtc()) {
+      const remaining = await remainingOrderQuota(s, ws);
+      if (remaining !== null && remaining < mapped.lines.length) {
+        await updateRow(s, ws, rowId, { status: "skipped", reason: "quota" });
+        await bump(s, conn, "skipped_count").catch((e) => reportError(e, "youcan/import"));
+        return SKIPPED;
+      }
     }
-    created = await createOrders(s, ws, mapped);
-    await updateRow(s, ws, rowId, { lead_id: created.leadId, order_ids: created.orderIds });
+    await createOrders(s, ws, mapped, createdAt, created);
+    await updateRow(s, ws, rowId, { status: "imported", lead_id: created.leadId, order_ids: created.orderIds });
   } catch (e) {
-    // La ligne réclamée reste visible comme erreur ; l'appelant (cron/webhook) la signale.
-    await updateRow(s, ws, rowId, { status: "skipped", reason: "error" }).catch(() => {});
+    await rollback(s, ws, rowId, created);
     throw e;
   }
-  await bump(s, conn, "imported_count");
   for (const id of created.orderIds) {
     // Blacklist / attribution : une erreur ici ne doit pas faire échouer un import déjà enregistré.
     await afterPublicOrder(s, id).catch((e) => reportError(e, "youcan/import"));
   }
+  // Compteur seulement : l'import est déjà enregistré.
+  await bump(s, conn, "imported_count").catch((e) => reportError(e, "youcan/import"));
   return { result: "imported", orderIds: created.orderIds };
 }

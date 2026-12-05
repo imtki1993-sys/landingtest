@@ -69,6 +69,10 @@ export function fakeDb(tables: Record<string, Row[]>, options: Options = {}) {
       if (q.op === "insert" || q.op === "upsert") return write();
       const found = rows();
       if (q.op === "update") found.forEach((r) => Object.assign(r, q.patch));
+      if (q.op === "delete") {
+        const store = tables[table] || [];
+        for (const r of found) store.splice(store.indexOf(r), 1);
+      }
       return { rows: found, error: null };
     };
     const writing = () => q.op === "insert" || q.op === "upsert";
@@ -98,6 +102,7 @@ export function fakeDb(tables: Record<string, Row[]>, options: Options = {}) {
         chain
       ),
       update: (patch: Row) => ((q.op = "update"), (q.patch = patch), chain),
+      delete: () => ((q.op = "delete"), chain),
       eq: (k: string, v: any) => ((q.filters[k] = v), chain),
       is: (k: string, v: any) => ((q.filters[k] = v), chain),
       in: (k: string, values: any[]) => (q.preds.push((r) => values.some((v) => String(r[k]) === String(v))), chain),

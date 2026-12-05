@@ -35,6 +35,7 @@ beforeEach(() => {
         id: "c1",
         workspace_id: "ws-A",
         status: "connected",
+        store_id: "store-a",
         store_slug: "shop-a",
         access_token_enc: encryptIntegrationSecret("SECRET"),
         refresh_token_enc: encryptIntegrationSecret("SECRET2"),
@@ -102,6 +103,25 @@ describe("api/youcan", () => {
     expect(decryptIntegrationSecret(row.access_token_enc)).toBe("raw-access");
     expect(row.hook_ids).toEqual(["hook-1", "hook-2"]);
     expect(row.backfill_page).toBe(1);
+  });
+
+  it("callback efface store_id et store_slug pour réapprendre la boutique (autre boutique reconnectée)", async () => {
+    current = { db: state.db, workspaceId: "ws-A" };
+    const res = await callback.GET(req(`/api/youcan/callback?code=x&state=${signState("ws-A")}`));
+    expect(res.headers.get("location")).toBe("https://landpro.online/settings?youcan=connected");
+    const row = (await state.db.from("youcan_connections").select("*").eq("workspace_id", "ws-A").maybeSingle()).data;
+    expect(row.id).toBe("c1");
+    expect(row.store_id).toBeNull();
+    expect(row.store_slug).toBeNull();
+    expect(row.status).toBe("importing");
+  });
+
+  it("GET renvoie last_error", async () => {
+    const stored = (await state.db.from("youcan_connections").select("*").eq("id", "c1").single()).data;
+    stored.last_error = "Webhooks YouCan non enregistrés";
+    current = { db: state.db, workspaceId: "ws-A" };
+    const body = await (await status.GET(req("/api/youcan"))).json();
+    expect(body.connection.last_error).toBe("Webhooks YouCan non enregistrés");
   });
 
   it("DELETE désabonne chaque webhook et efface les jetons", async () => {
