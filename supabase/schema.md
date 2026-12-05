@@ -751,6 +751,53 @@ Généré depuis l'API REST de Supabase (OpenAPI) le 2026-12-05. Colonnes, types
 | created_at | timestamp with time zone | oui | now() |  |
 | updated_at | timestamp with time zone | oui | now() |  |
 
+## youcan_connections
+
+| Colonne | Type | Obligatoire | Défaut | Note |
+|---|---|---|---|---|
+| id | uuid | oui | gen_random_uuid() | clé primaire |
+| workspace_id | uuid | oui |  | unique, → workspaces.id (cascade) |
+| store_id | text |  |  |  |
+| store_slug | text |  |  |  |
+| access_token_enc | text |  |  | jeton chiffré |
+| refresh_token_enc | text |  |  | jeton chiffré |
+| token_expires_at | timestamp with time zone |  |  |  |
+| scopes | text[] |  |  |  |
+| hook_ids | jsonb | oui | '[]' |  |
+| status | text | oui | connected | connected, importing, needs_reconnect, disconnected |
+| backfill_since | timestamp with time zone |  |  |  |
+| backfill_page | integer | oui | 1 |  |
+| last_synced_at | timestamp with time zone |  |  |  |
+| last_error | text |  |  |  |
+| imported_count | integer | oui | 0 |  |
+| skipped_count | integer | oui | 0 |  |
+| created_at | timestamp with time zone | oui | now() |  |
+| updated_at | timestamp with time zone | oui | now() |  |
+
+## youcan_orders
+
+| Colonne | Type | Obligatoire | Défaut | Note |
+|---|---|---|---|---|
+| id | uuid | oui | gen_random_uuid() | clé primaire |
+| workspace_id | uuid | oui |  | unique avec youcan_order_id |
+| connection_id | uuid | oui |  | → youcan_connections.id (cascade) |
+| youcan_order_id | text | oui |  |  |
+| youcan_ref | text |  |  |  |
+| lead_id | uuid |  |  |  |
+| order_ids | uuid[] | oui | '{}' |  |
+| status | text | oui |  | imported, skipped, cancelled |
+| reason | text |  |  |  |
+| youcan_updated_at | timestamp with time zone |  |  |  |
+| created_at | timestamp with time zone | oui | now() |  |
+
+## youcan_products
+
+| Colonne | Type | Obligatoire | Défaut | Note |
+|---|---|---|---|---|
+| workspace_id | uuid | oui |  | clé primaire (avec youcan_product_id) |
+| youcan_product_id | text | oui |  | clé primaire (avec workspace_id) |
+| product_id | uuid | oui |  | → products.id (cascade) |
+
 ## Fonctions (RPC)
 
 - `ads_report`
