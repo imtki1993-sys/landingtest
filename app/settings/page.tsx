@@ -3,6 +3,7 @@ import Link from "next/link";
 import SaaSSidebar from "../components/SaaSSidebar";
 import SaaSTopbar from "../components/SaaSTopbar";
 import { useEffect, useState } from "react";
+import YouCanCard from "./YouCanCard";
 export default function Settings() {
   const [f, setF] = useState<any>({
       name: "",
@@ -208,6 +209,7 @@ export default function Settings() {
               Pour remplacer une clé, saisis la nouvelle valeur. Laisse le champ vide pour conserver la clé actuelle.
             </small>
           </section>
+          <YouCanCard />
           <button className="settings-save" disabled={saving}>
             {saving ? "Enregistrement..." : "Enregistrer les paramètres"}
           </button>
