@@ -2,32 +2,39 @@ import { publicMessage } from "../../../../lib/public-error";
 import { reportError } from "../../../../lib/monitoring";
 import { NextResponse } from "next/server";
 import { authContext } from "../../../../lib/server-auth";
+import { orderKpis } from "../../../../lib/order-kpis";
+import { AGENT_ROLE } from "../../../../lib/team";
 export async function GET(req: Request) {
   const started = Date.now();
   try {
-    const { s, workspaceId } = await authContext(req),
+    const { s, workspaceId, role, user } = await authContext(req),
       epoch = "2000-01-01T00:00:00.000Z";
-    const { data, error } = await s.rpc("analytics_dashboard_aggregate", {
-      p_workspace_id: workspaceId,
-      p_from: epoch,
-      p_to: null,
-      p_product_id: null,
-    });
-    if (error) throw error;
-    const a: any = data || {},
+    // Commandes : mêmes compteurs que la page Commandes (table orders). Les statistiques de visites et le
+    // classement des landings restent ceux de l'agrégat analytics.
+    const [agg, k] = await Promise.all([
+      s.rpc("analytics_dashboard_aggregate", {
+        p_workspace_id: workspaceId,
+        p_from: epoch,
+        p_to: null,
+        p_product_id: null,
+      }),
+      orderKpis(s, workspaceId, role === AGENT_ROLE ? user.id : null, null, null),
+    ]);
+    if (agg.error) throw agg.error;
+    const a: any = agg.data || {},
       t: any = a.totals || {},
-      orders = Number(t.orders || 0),
-      confirmed = Number(t.confirmed || 0),
-      shipped = Number(t.shipped || 0),
-      delivered = Number(t.delivered || 0),
+      orders = k.total,
+      confirmed = k.confirmed,
+      shipped = k.shipped,
+      delivered = k.delivered,
       views = Number(t.views || 0);
     return NextResponse.json({
       totals: {
         orders,
-        revenue: Number(t.revenue || 0),
-        deliveredRevenue: Number(t.deliveredRevenue || 0),
+        revenue: k.revenue,
+        deliveredRevenue: k.deliveredRevenue,
         views,
-        newLeads: Number(t.newLeads ?? t.new ?? 0),
+        newLeads: k.new,
         confirmed,
         delivered,
         conversion: views ? (orders / views) * 100 : 0,
