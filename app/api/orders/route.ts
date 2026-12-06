@@ -24,18 +24,27 @@ async function orderKpis(
   dateFrom: string | null,
   dateTo: string | null,
 ) {
-  let kpiQuery = supabase
-    .from("orders")
-    .select("total,shipment_status,tracking_number,lead_id,created_at")
-    .eq("workspace_id", workspaceId);
-  if (agentId) kpiQuery = kpiQuery.eq("assigned_to", agentId);
-  if (dateFrom) kpiQuery = kpiQuery.gte("created_at", dateFrom + "T00:00:00");
-  if (dateTo)
-    kpiQuery = kpiQuery.lt("created_at", new Date(new Date(dateTo + "T00:00:00").getTime() + 86400000).toISOString());
-  const { data: kpiOrders, error: kpiError } = await kpiQuery;
-  if (kpiError) throw kpiError;
-  const all: any[] = kpiOrders || [],
-    allLeadIds = [...new Set(all.map((o: any) => o.lead_id).filter(Boolean))] as string[];
+  // Supabase renvoie au plus 1000 lignes par requête : lecture par paquets pour compter TOUTES les commandes
+  const PAGE = 1000;
+  const all: any[] = [];
+  for (let from = 0; from < 200_000; from += PAGE) {
+    let kpiQuery = supabase
+      .from("orders")
+      .select("id,total,shipment_status,tracking_number,lead_id,created_at")
+      .eq("workspace_id", workspaceId)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (agentId) kpiQuery = kpiQuery.eq("assigned_to", agentId);
+    if (dateFrom) kpiQuery = kpiQuery.gte("created_at", dateFrom + "T00:00:00");
+    if (dateTo)
+      kpiQuery = kpiQuery.lt("created_at", new Date(new Date(dateTo + "T00:00:00").getTime() + 86400000).toISOString());
+    const { data, error: kpiError } = await kpiQuery;
+    if (kpiError) throw kpiError;
+    all.push(...(data || []));
+    if ((data || []).length < PAGE) break;
+  }
+  const allLeadIds = [...new Set(all.map((o: any) => o.lead_id).filter(Boolean))] as string[];
   // Statuts des leads par paquets de 300, en parallèle (une seule requête géante devenait lente)
   const chunks: string[][] = [];
   for (let i = 0; i < allLeadIds.length; i += 300) chunks.push(allLeadIds.slice(i, i + 300));

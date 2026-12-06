@@ -168,11 +168,11 @@ export default function Orders() {
     (quickFilter === "DELIVERED" && o.shipment_status === "DELIVERED") ||
     (quickFilter === "RETURN" && ["FAILED", "RETURNING", "RETURNED", "CANCELLED"].includes(o.shipment_status)) ||
     (quickFilter === "CHECK" && ["blocked", "duplicate", "risky"].includes(o.risk?.level));
-  const filtered = useMemo(
+  // filtres de la barre (recherche, statut, landing, produit, ville, dates), sans l'onglet choisi
+  const baseFiltered = useMemo(
     () =>
       orders.filter(
         (o) =>
-          quickMatch(o) &&
           [
             o.order_number,
             o.lead?.full_name,
@@ -195,8 +195,9 @@ export default function Orders() {
           (!dateFrom || o.created_at.slice(0, 10) >= dateFrom) &&
           (!dateTo || o.created_at.slice(0, 10) <= dateTo),
       ),
-    [orders, q, statusFilter, landingFilter, productFilter, cityFilter, dateFrom, dateTo, quickFilter],
+    [orders, q, statusFilter, landingFilter, productFilter, cityFilter, dateFrom, dateTo],
   );
+  const filtered = useMemo(() => baseFiltered.filter(quickMatch), [baseFiltered, quickFilter]);
   useEffect(() => {
     setPage(1);
   }, [pageSize, q, statusFilter, landingFilter, productFilter, cityFilter, dateFrom, dateTo, quickFilter]);
@@ -214,8 +215,12 @@ export default function Orders() {
       ["RETURNED", "Retour"],
     ] as [OrderStage, string][]
   ).map(([id, label]) => ({ id, label, match: (o: any) => orderStage(o) === id }));
-  const kpiSource = filtered,
-    kpi = {
+  // Compteurs : ceux du serveur (TOUTES les commandes, sur la période choisie) quand seuls les filtres de date
+  // sont utilisés ; sinon, calculés sur les commandes chargées qui correspondent aux filtres.
+  const extraFilters =
+    !!q.trim() || statusFilter !== "ALL" || landingFilter !== "ALL" || productFilter !== "ALL" || cityFilter !== "ALL";
+  const kpiSource = baseFiltered,
+    local = {
       NEW: kpiSource.filter((o) => o.lead?.status === "NEW").length,
       CALL: kpiSource.filter((o) => ["CONTACTED", "NO_ANSWER", "CALL_BACK"].includes(o.lead?.status)).length,
       CONFIRMED: kpiSource.filter((o) => o.lead?.status === "CONFIRMED").length,
@@ -229,7 +234,22 @@ export default function Orders() {
       REVENUE: kpiSource
         .filter((o) => o.shipment_status === "DELIVERED")
         .reduce((sum, o) => sum + Number(o.total || 0), 0),
-    };
+      TOTAL: kpiSource.length,
+    },
+    kpi =
+      serverKpi && !extraFilters
+        ? {
+            NEW: Number(serverKpi.new || 0),
+            CALL: Number(serverKpi.call || 0),
+            CONFIRMED: Number(serverKpi.confirmed || 0),
+            SENT: Number(serverKpi.sent || 0),
+            OUT: Number(serverKpi.out || 0),
+            DELIVERED: Number(serverKpi.delivered || 0),
+            RETURN: Number(serverKpi.returns || 0),
+            REVENUE: Number(serverKpi.deliveredRevenue || 0),
+            TOTAL: Number(serverKpi.total || 0),
+          }
+        : local;
   useEffect(() => {
     const p = new URLSearchParams();
     p.set("kpiOnly", "1");
@@ -727,7 +747,7 @@ export default function Orders() {
         </header>
         <div className="orders-status-tabs">
           <button className={quickFilter === "ALL" ? "active" : ""} onClick={() => setQuickFilter("ALL")}>
-            Toutes <b>{orders.length}</b>
+            Toutes <b>{kpi.TOTAL}</b>
           </button>
           {[
             ["NEW", "Nouvelles", kpi.NEW],
@@ -749,7 +769,7 @@ export default function Orders() {
             <i>▣</i>
             <div>
               <small>Commandes</small>
-              <b>{orders.length}</b>
+              <b>{kpi.TOTAL}</b>
             </div>
           </span>
           <span>
