@@ -1,0 +1,57 @@
+# Exécute un fichier SQL du dépôt (supabase/migrations/…) sur la base Supabase de production.
+# Lancement : onglet Actions → « Exécuter un SQL sur Supabase » → Run workflow → nom du fichier.
+# Secret du dépôt nécessaire : SUPABASE_DB_URL (le même que « Copier le schéma Supabase »).
+# Le fichier s'exécute en une seule transaction : en cas d'erreur, rien n'est appliqué.
+name: Exécuter un SQL sur Supabase
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "Fichier dans supabase/migrations (ex. 20261206140000_rls_all_tables.sql)"
+        required: true
+        default: "20261206140000_rls_all_tables.sql"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: run-sql
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Vérifier le fichier et le secret
+        env:
+          FILE: ${{ inputs.file }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Ajoute le secret SUPABASE_DB_URL (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          case "$FILE" in
+            */*|*..*|"") echo "::error::Donne seulement le nom du fichier, sans dossier."; exit 1 ;;
+          esac
+          if [ ! -f "supabase/migrations/$FILE" ]; then
+            echo "::error::supabase/migrations/$FILE introuvable."
+            exit 1
+          fi
+
+      - name: Installer psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
+
+      - name: Exécuter
+        env:
+          FILE: ${{ inputs.file }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 --single-transaction -P pager=off \
+            -f "supabase/migrations/$FILE"
+          echo "Terminé : $FILE appliqué."
