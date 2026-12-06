@@ -1830,17 +1830,3 @@ html[data-theme="dark"]{
 /* Création de boutique : IA sur les templates de séries */
 /* ───────── Mode sombre : éditeur de boutique (l'aperçu garde les couleurs de la boutique) ───────── */
 /* ───────── Mode sombre : assistants de création (boutique et landing page) ───────── */
-/* Abonnement par clé d'activation (Mon abonnement, admin des clés, barre latérale) */
-/* Fiabilité client dans Commandes : badge, panneau, liste noire */
-/* Équipe de confirmation */
-
-/* Kanban des commandes : passe au-dessus du fond décoratif de la barre de filtres
-   (.orders-sticky-command::before, en position absolue sur tout le panneau sur ordinateur). */
-/* Barre d'actions : sur écran étroit (≈1024 px) ses boutons passent à la ligne ; la hauteur
-   fixe de 58 px faisait déborder « Afficher / Tableau / Kanban » sous le tableau. */
-/* Le kanban défile dans le panneau, comme le tableau. */
-/* Écran d'ordinateur peu haut (portable 720–800 px) : le panneau gardait ~80 px pour la liste.
-   La page défile et le panneau garde une hauteur utilisable. */
-/* Colonnes alignées en haut : une règle globale « section{margin:auto} » les centrait. */
-/* Mode sombre : mêmes couleurs que le tableau */
-/* Cartes du kanban : restent dans leur colonne, même avec un nom long (email, arabe). */
