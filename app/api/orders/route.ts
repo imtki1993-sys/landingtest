@@ -200,6 +200,7 @@ export async function POST(req: Request) {
       const utm = { ...utmFrom(b.page_url), ...utmFrom(b.utm) };
       if (hasUtm(utm))
         after(async () => {
+          // tenant-ok: orderId vient de capture_public_order pour ce compte
           await s.from("orders").update(utm).eq("id", orderId);
         });
       // URL exacte de la page (envoyée par la landing), sinon le Referer ; jamais une autre origine

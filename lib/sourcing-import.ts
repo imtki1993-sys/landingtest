@@ -76,7 +76,12 @@ export async function importSourcingPost(
   if (existing && o.onRequest)
     return { product: { id: existing.id, name: existing.name, price: existing.price }, photos: null, updated: false };
   if (existing) {
-    const { data: cur } = await s.from("products").select("specifications").eq("id", existing.id).single();
+    const { data: cur } = await s
+      .from("products")
+      .select("specifications")
+      .eq("id", existing.id)
+      .eq("workspace_id", o.workspaceId)
+      .single();
     const specs = cur?.specifications || {};
     const { data, error } = await s
       .from("products")

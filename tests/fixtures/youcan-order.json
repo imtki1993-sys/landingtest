@@ -75,12 +75,8 @@
         "variations": {
           "default": "default"
         },
-        "options": [
-          "default"
-        ],
-        "values": [
-          "default"
-        ],
+        "options": ["default"],
+        "values": ["default"],
         "price": 40,
         "compare_at_price": 60,
         "weight": 0,

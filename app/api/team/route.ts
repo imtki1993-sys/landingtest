@@ -55,7 +55,7 @@ export async function GET(req: Request) {
     if (error) throw error;
     const leadIds = [...new Set((orders || []).map((o: any) => o.lead_id).filter(Boolean))];
     const { data: leads } = leadIds.length
-      ? await s.from("leads").select("id,status,call_attempts").in("id", leadIds)
+      ? await s.from("leads").select("id,status,call_attempts").eq("workspace_id", workspaceId).in("id", leadIds)
       : { data: [] as any[] };
     const lead = new Map((leads || []).map((l: any) => [l.id, l]));
     const stats = (id: string) => {

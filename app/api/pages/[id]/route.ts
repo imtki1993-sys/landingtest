@@ -16,6 +16,7 @@ async function syncPublishedVersion(landingPageId: string, workspaceId: string, 
     .maybeSingle();
   if (error) throw error;
   if (!lp?.published_version_id) return;
+  // tenant-ok: version liée à une landing déjà lue pour ce compte
   const { data: v, error: ve } = await db
     .from("landing_page_versions")
     .select("config")
@@ -28,6 +29,7 @@ async function syncPublishedVersion(landingPageId: string, workspaceId: string, 
   const seo: any = { ...(config.seo || {}), ai_content: liveSeo.ai_content };
   if (Array.isArray(liveSeo.images)) seo.images = liveSeo.images;
   if (liveSeo.meta_pixel_id !== undefined) seo.meta_pixel_id = liveSeo.meta_pixel_id;
+  // tenant-ok: version liée à une landing déjà lue pour ce compte
   const { error: ue } = await db
     .from("landing_page_versions")
     .update({ config: { ...config, seo } })

@@ -16,6 +16,7 @@ async function loadPublicLanding(slug: string) {
   if (!lp || lp.status !== "PUBLISHED") return null;
   let publishedConfig: any = null;
   if (lp.published_version_id) {
+    // tenant-ok: page publique : version de la landing publiée
     const vr = await s
       .from("landing_page_versions")
       .select("config")

@@ -174,7 +174,8 @@ Retourne UNIQUEMENT un JSON valide avec exactement ces clés:
       .update({
         seo: { ai_content: content, source_url: p.sourceUrl || null, images, visual_theme: theme },
       })
-      .eq("id", data.landing_page_id);
+      .eq("id", data.landing_page_id)
+      .eq("workspace_id", workspaceId);
     if (saveError) throw saveError;
 
     return NextResponse.json({

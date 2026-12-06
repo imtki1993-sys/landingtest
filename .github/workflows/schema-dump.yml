@@ -1,0 +1,78 @@
+# Copie du schéma complet de la base Supabase (tables, index, fonctions RPC, règles RLS, triggers) dans
+# supabase/schema/production.sql, puis ouverture d'une PR si quelque chose a changé.
+# Données des clients : JAMAIS copiées, seulement la structure.
+#
+# Lancement : onglet Actions → « Copier le schéma Supabase » → Run workflow (et chaque lundi automatiquement).
+# Secret du dépôt nécessaire : SUPABASE_DB_URL = chaîne de connexion Postgres
+# (Supabase → Project Settings → Database → Connection string → URI, mode « Session pooler »).
+name: Copier le schéma Supabase
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: schema-dump
+  cancel-in-progress: false
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Vérifier le secret
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Ajoute le secret SUPABASE_DB_URL (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Installer la CLI Supabase
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Copier le schéma (structure seulement)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p supabase/schema
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f supabase/schema/production.sql
+          {
+            echo "-- Schéma complet de la base de production LandPro (structure seulement, aucune donnée)."
+            echo "-- Généré par .github/workflows/schema-dump.yml : ne pas modifier à la main."
+            echo "-- Pour recréer une base vide (pré-production) : exécuter ce fichier dans un projet Supabase neuf."
+            echo
+            cat supabase/schema/production.sql
+          } > /tmp/schema.sql
+          mv /tmp/schema.sql supabase/schema/production.sql
+          wc -l supabase/schema/production.sql
+
+      - name: Ouvrir une PR si le schéma a changé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- supabase/schema; then
+            echo "Schéma inchangé."
+            exit 0
+          fi
+          branch="chore/schema-dump-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add supabase/schema
+          git commit -m "Schéma Supabase : copie de la production"
+          git push -u origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Schéma Supabase : copie de la production" \
+            --body "Copie automatique de la structure de la base de production (tables, fonctions, RLS). Aucune donnée client."

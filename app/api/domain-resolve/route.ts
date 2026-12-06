@@ -8,6 +8,7 @@ export async function GET(req: Request) {
     const host = new URL(req.url).searchParams.get("hostname")?.split(":")[0].toLowerCase();
     if (!host) return NextResponse.json({ slug: null });
     const s = createClient(u, k, { auth: { persistSession: false } }),
+      // tenant-ok: résolution publique d'un domaine
       { data } = await s
         .from("domains")
         .select("landing_pages(slug,status,archived_at)")

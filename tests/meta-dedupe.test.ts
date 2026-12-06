@@ -29,7 +29,7 @@ describe("achat Meta en double", () => {
   it("détecte une commande du même numéro sur la même landing il y a 5 min", async () => {
     const { db } = fakeDb({
       leads: [{ id: "l1", workspace_id: "w", phone_e164: "+212612345678", created_at: iso(5) }],
-      orders: [{ id: "o1", lead_id: "l1", landing_page_id: "p", created_at: iso(5) }],
+      orders: [{ id: "o1", workspace_id: "w", lead_id: "l1", landing_page_id: "p", created_at: iso(5) }],
     });
     expect(
       await hasRecentOrderFromPhone(db, { workspaceId: "w", landingPageId: "p", phone: "06 12 34 56 78", now }),
@@ -39,12 +39,12 @@ describe("achat Meta en double", () => {
     const base = { workspaceId: "w", landingPageId: "p", phone: "0612345678", now };
     const old = fakeDb({
       leads: [{ id: "l1", workspace_id: "w", phone_e164: "+212612345678", created_at: iso(45) }],
-      orders: [{ id: "o1", lead_id: "l1", landing_page_id: "p", created_at: iso(45) }],
+      orders: [{ id: "o1", workspace_id: "w", lead_id: "l1", landing_page_id: "p", created_at: iso(45) }],
     });
     expect(await hasRecentOrderFromPhone(old.db, base)).toBe(false);
     const other = fakeDb({
       leads: [{ id: "l1", workspace_id: "w", phone_e164: "+212612345678", created_at: iso(5) }],
-      orders: [{ id: "o1", lead_id: "l1", landing_page_id: "autre", created_at: iso(5) }],
+      orders: [{ id: "o1", workspace_id: "w", lead_id: "l1", landing_page_id: "autre", created_at: iso(5) }],
     });
     expect(await hasRecentOrderFromPhone(other.db, base)).toBe(false);
     const phone = fakeDb({ leads: [{ id: "l1", workspace_id: "w", phone_e164: "+212699999999", created_at: iso(5) }] });

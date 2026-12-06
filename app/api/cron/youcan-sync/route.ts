@@ -24,6 +24,7 @@ const TIME_BUDGET_MS = 45_000;
 const LIST_ERROR = "Import YouCan interrompu, nouvel essai au prochain passage";
 
 async function patchConnection(s: any, conn: YouCanConnectionRow, patch: Record<string, any>) {
+  // tenant-ok: cron de la plateforme, tous les comptes
   const { error } = await s
     .from("youcan_connections")
     .update({ ...patch, updated_at: new Date().toISOString() })
@@ -134,6 +135,7 @@ export async function GET(req: Request) {
     const s = serviceDb();
 
     // 1. Renouvellement des jetons proches de l'expiration (en premier : jamais affamé par les imports).
+    // tenant-ok: cron de la plateforme, tous les comptes
     const { data: expiring, error: ee } = await s
       .from("youcan_connections")
       .select("*")
@@ -151,6 +153,7 @@ export async function GET(req: Request) {
     }
 
     // 2. Import des 30 derniers jours, page par page, une connexion à la fois.
+    // tenant-ok: cron de la plateforme, tous les comptes
     const { data: importing, error: ie } = await s
       .from("youcan_connections")
       .select("*")
@@ -176,6 +179,7 @@ export async function GET(req: Request) {
     }
 
     // 3. Filet de sécurité : webhooks manquants et dernières commandes des boutiques connectées.
+    // tenant-ok: cron de la plateforme, tous les comptes
     const { data: active, error: ae } = await s
       .from("youcan_connections")
       .select("*")
