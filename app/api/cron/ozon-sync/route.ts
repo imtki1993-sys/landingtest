@@ -12,6 +12,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
     const s = serviceDb(),
       now = new Date().toISOString();
+    // tenant-ok: cron de la plateforme, tous les comptes
     const { data: carriers, error: ce } = await s
       .from("delivery_companies")
       .select("id,workspace_id,settings")
@@ -58,12 +59,14 @@ export async function GET(req: Request) {
             )
             .eq("id", job.order_id)
             .maybeSingle(),
+          // tenant-ok: cron de la plateforme, tous les comptes
           s.from("delivery_companies").select("settings").eq("id", job.delivery_company_id).maybeSingle(),
         ]);
         if (!o || !c) throw new Error("Order or carrier missing");
         const before = o.shipment_status,
           x = await syncOzonOrder(s, o, openCarrierSettings(c.settings));
         if (x.shipment !== before) updated++;
+        // tenant-ok: cron de la plateforme, tous les comptes
         await s
           .from("delivery_sync_jobs")
           .update({
@@ -78,6 +81,7 @@ export async function GET(req: Request) {
         failed++;
         const attempts = Number(job.attempts || 0) + 1,
           delay = Math.min(3600, Math.pow(2, Math.min(attempts, 10)) * 60);
+        // tenant-ok: cron de la plateforme, tous les comptes
         await s
           .from("delivery_sync_jobs")
           .update({

@@ -30,6 +30,7 @@ export async function POST(req: Request) {
           status: "LEAD_CONFIRMED",
           note: "Commande confirmée en action groupée",
         }));
+        // tenant-ok: chaque ligne porte workspace_id
         if (rows.length) await s.from("order_status_history").insert(rows);
       }
       return NextResponse.json({ ok: true, updated: leadIds.length });

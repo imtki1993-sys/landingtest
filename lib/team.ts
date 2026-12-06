@@ -86,6 +86,7 @@ export async function autoAssign(s: any, orderId: string): Promise<string | null
       .from("orders")
       .update({ assigned_to: agentId, assigned_at: new Date().toISOString() })
       .eq("id", order.id)
+      .eq("workspace_id", order.workspace_id)
       .is("assigned_to", null);
     return agentId;
   } catch {

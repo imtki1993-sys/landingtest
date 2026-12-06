@@ -36,6 +36,7 @@ export async function GET(req: Request) {
       if (to) args.p_to = nextDay(to);
       if (landing) args.p_landing_page_id = landing;
     }
+    // tenant-ok: filtre workspace_id ajouté à la ligne suivante
     let spendQ = s.from("ad_spend").select(v2 ? "campaign,amount,period_from,period_to" : "campaign,amount");
     spendQ = spendQ.eq("workspace_id", workspaceId);
     const [rep, sp] = await Promise.all([s.rpc("ads_report", args), spendQ]);

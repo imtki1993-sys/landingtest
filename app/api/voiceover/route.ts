@@ -169,12 +169,15 @@ async function underLimit(s: any, workspaceId: string) {
 
 /** Insère la voix off ; sans la migration « studio », seules les colonnes d'origine sont écrites. */
 async function insertRow(s: any, row: Record<string, unknown>, extra: Record<string, unknown>) {
+  // tenant-ok: row contient workspace_id (construit par l'appelant), ici et à l'insertion de secours
   let r = await s
     .from("voiceovers")
     .insert({ ...row, ...extra })
     .select(STUDIO_COLS)
     .single();
-  if (r.error && noColumn(r.error)) r = await s.from("voiceovers").insert(row).select(BASE_COLS).single();
+  if (r.error && noColumn(r.error))
+    // tenant-ok: même ligne que ci-dessus, avec workspace_id
+    r = await s.from("voiceovers").insert(row).select(BASE_COLS).single();
   if (r.error) throw r.error;
   return toItem(r.data);
 }

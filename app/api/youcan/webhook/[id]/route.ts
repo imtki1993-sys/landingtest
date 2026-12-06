@@ -21,6 +21,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     const { id } = await params;
     const s = adminDb();
+    // tenant-ok: webhook signé, connexion lue par son id
     const { data, error } = await s.from("youcan_connections").select("*").eq("id", id).maybeSingle();
     if (error) throw error;
     const conn = data as YouCanConnectionRow | null;
@@ -29,6 +30,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const storeId = body?.data?.store_id != null ? String(body.data.store_id) : "";
     if (storeId) {
       if (!conn.store_id) {
+        // tenant-ok: webhook signé, connexion lue par son id
         const { error: upError } = await s
           .from("youcan_connections")
           .update({ store_id: storeId, updated_at: new Date().toISOString() })

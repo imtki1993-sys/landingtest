@@ -11,6 +11,7 @@ export async function resolvePublishedMetaPixel(workspaceId: string, landingPage
   if (error || !lp) return null;
   let snapshotPixel = "";
   if (lp.published_version_id) {
+    // tenant-ok: version liée à une landing déjà lue pour ce compte
     const { data: v } = await s
       .from("landing_page_versions")
       .select("config")

@@ -62,7 +62,8 @@ async function PATCHHandler(req: Request) {
       const { error } = await s
         .from("pixels")
         .update({ pixel_id: pixelId || "disabled", is_enabled: !!pixelId })
-        .eq("id", old.id);
+        .eq("id", old.id)
+        .eq("workspace_id", w.id);
       if (error) throw error;
     } else if (pixelId) {
       const { error } = await s.from("pixels").insert({

@@ -27,6 +27,7 @@ export async function hasRecentOrderFromPhone(
     const { data: orders, error: e2 } = await db
       .from("orders")
       .select("id")
+      .eq("workspace_id", input.workspaceId)
       .eq("landing_page_id", input.landingPageId)
       .in(
         "lead_id",
