@@ -1,6 +1,6 @@
 // Rôle et nom de l'utilisateur connecté (propriétaire ou agent).
 import { NextResponse } from "next/server";
-import { authContext } from "../../../../lib/server-auth";
+import { authContext } from "@landpro/core/server-auth";
 export async function GET(req: Request) {
   try {
     const { s, user, role } = await authContext(req);

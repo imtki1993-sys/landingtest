@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatKey, keyState } from "../lib/license-format";
+import { formatKey, keyState } from "@landpro/shared/license-format";
 
 describe("saisie de la clé d'activation", () => {
   it("met la clé en forme pendant la saisie", () => {

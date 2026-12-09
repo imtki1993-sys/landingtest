@@ -1,11 +1,11 @@
 // Canaux suivis par le Sourcing Derb Omar : ajout, pause, suppression (administrateur de la plateforme).
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
-import { authContext } from "../../../../lib/server-auth";
-import { channelUsername } from "../../../../lib/telegram-public";
-import { backfillChannel, eachLimited, syncChannel } from "../../../../lib/sourcing-sync";
-import { mirrorRecent } from "../../../../lib/sourcing-media";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
+import { channelUsername } from "@landpro/core/telegram-public";
+import { backfillChannel, eachLimited, syncChannel } from "@landpro/core/sourcing-sync";
+import { mirrorRecent } from "@landpro/core/sourcing-media";
 
 export const maxDuration = 60;
 

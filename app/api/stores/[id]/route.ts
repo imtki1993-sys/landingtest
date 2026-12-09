@@ -1,8 +1,8 @@
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../../lib/server-auth";
-import { STORE_TEMPLATE_IDS } from "../../../../lib/store-templates";
+import { authContext } from "@landpro/core/server-auth";
+import { STORE_TEMPLATE_IDS } from "@landpro/shared/store-templates";
 const allowedTemplates = new Set([
   "benchmark-ai",
   ...STORE_TEMPLATE_IDS,

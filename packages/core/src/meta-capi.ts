@@ -2,7 +2,14 @@ import { createHash } from "crypto";
 import { adminDb } from "./server-auth";
 import { resolvePublishedMetaPixel } from "./meta-pixel";
 import { decryptIntegrationSecret } from "./integration-secrets";
-import { cleanFbId, metaCurrency, metaValue, normalizeCity, normalizeMaPhone, purchaseEventId } from "./meta-events";
+import {
+  cleanFbId,
+  metaCurrency,
+  metaValue,
+  normalizeCity,
+  normalizeMaPhone,
+  purchaseEventId,
+} from "@landpro/shared/meta-events";
 
 const hash = (v: string) => createHash("sha256").update(v.trim().toLowerCase()).digest("hex");
 

@@ -1,7 +1,7 @@
 // Fiabilité client (doublons, retours, liste noire) et annulation des numéros bloqués.
 import { describe, expect, it } from "vitest";
-import { customerRisk, isPlausibleMaPhone, toE164 } from "../lib/order-risk";
-import { cancelIfBlacklisted } from "../lib/blacklist";
+import { customerRisk, isPlausibleMaPhone, toE164 } from "@landpro/shared/order-risk";
+import { cancelIfBlacklisted } from "@landpro/core/blacklist";
 
 const at = (h: number) => new Date(Date.UTC(2026, 9, 9, 12) + h * 3600_000).toISOString();
 const base = { leadId: "l0", createdAt: at(0), phoneE164: "+212612345678" };

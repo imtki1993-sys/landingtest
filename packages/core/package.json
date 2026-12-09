@@ -1,0 +1,15 @@
+{
+  "name": "@landpro/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Logique métier côté serveur (commandes, Ozon, YouCan, sourcing, voix off, auth). Sans dépendance à Next.js ni à React.",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "@landpro/shared": "*",
+    "@supabase/supabase-js": "2.57.4",
+    "openai": "4.104.0"
+  }
+}

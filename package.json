@@ -2,6 +2,9 @@
   "name": "landing-page-motor",
   "version": "0.3.0",
   "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "prebuild": "node scripts/build-store-css.js",
     "dev": "next dev",
@@ -15,6 +18,8 @@
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
+    "@landpro/core": "*",
+    "@landpro/shared": "*",
     "@supabase/supabase-js": "2.57.4",
     "@types/node": "24.3.1",
     "@types/react": "19.3.0",

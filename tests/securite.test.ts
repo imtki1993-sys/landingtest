@@ -1,6 +1,6 @@
 // Corrections de sécurité : SSRF, clés transporteurs chiffrées, plafond IA sur la clé de la plateforme.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { assertPublicUrl, isBlockedIp, UnsafeUrlError } from "../lib/safe-fetch";
+import { assertPublicUrl, isBlockedIp, UnsafeUrlError } from "@landpro/core/safe-fetch";
 
 describe("analyse d'URL externe sans SSRF", () => {
   it("refuse les adresses internes, locales et de métadonnées", () => {
@@ -43,7 +43,7 @@ describe("clés des transporteurs", () => {
 
   it("sont chiffrées à l'enregistrement et relisibles pour l'appel au transporteur", async () => {
     vi.stubEnv("INTEGRATION_ENCRYPTION_KEY", "cle-de-test");
-    const { sealCarrierSettings, openCarrierSettings } = await import("../lib/carrier-secrets");
+    const { sealCarrierSettings, openCarrierSettings } = await import("@landpro/core/carrier-secrets");
     const sealed = sealCarrierSettings({ client_id: "123", api_key: "SECRET-OZON", mode: "api" });
     expect(sealed.api_key).toMatch(/^v1:/);
     expect(JSON.stringify(sealed)).not.toContain("SECRET-OZON");
@@ -55,7 +55,7 @@ describe("clés des transporteurs", () => {
   });
 
   it("ne sont jamais renvoyées dans une réponse d'erreur", async () => {
-    const { redactSecret } = await import("../lib/carrier-secrets");
+    const { redactSecret } = await import("@landpro/core/carrier-secrets");
     const out = redactSecret({ url: "https://api.ozonexpress.ma/customers/1/K3Y%2F1/cities" }, "K3Y/1");
     expect(JSON.stringify(out)).not.toContain("K3Y");
   });
@@ -76,7 +76,7 @@ describe("IA sur la clé de la plateforme", () => {
   it("est plafonnée par workspace", async () => {
     vi.stubEnv("MODEL_API_KEY", "cle-plateforme");
     vi.stubEnv("PLATFORM_AI_MONTHLY_LIMIT", "20");
-    const { resolveMetaKey } = await import("../lib/meta-model");
+    const { resolveMetaKey } = await import("@landpro/core/meta-model");
     const ok = db(true);
     await expect(resolveMetaKey(ok, "w1")).resolves.toEqual({ key: "cle-plateforme", platform: true });
     expect(ok.rpc).toHaveBeenCalledWith("check_public_order_rate_limit", {
@@ -89,7 +89,7 @@ describe("IA sur la clé de la plateforme", () => {
 
   it("sans clé de plateforme ni clé du client : erreur claire", async () => {
     vi.stubEnv("MODEL_API_KEY", "");
-    const { resolveMetaKey } = await import("../lib/meta-model");
+    const { resolveMetaKey } = await import("@landpro/core/meta-model");
     await expect(resolveMetaKey(db(true), "w1")).rejects.toMatchObject({ code: "META_AI_KEY_MISSING" });
   });
 });

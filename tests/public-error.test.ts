@@ -1,6 +1,6 @@
 // Les messages métier restent visibles, les erreurs techniques sont masquées.
 import { describe, expect, it } from "vitest";
-import { GENERIC_ERROR, publicMessage } from "../lib/public-error";
+import { GENERIC_ERROR, publicMessage } from "@landpro/core/public-error";
 
 describe("publicMessage", () => {
   it("conserve les messages métier de l'application", () => {

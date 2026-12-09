@@ -1,10 +1,10 @@
 // Boutique Derb Omar publique : page suivante du catalogue (« Voir plus », catégorie, recherche).
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
-import { adminDb } from "../../../lib/server-auth";
-import { derbCatalog, derbStoreBySlug } from "../../../lib/derb-store";
-import { SOURCING_CATEGORIES } from "../../../lib/sourcing-extract";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { adminDb } from "@landpro/core/server-auth";
+import { derbCatalog, derbStoreBySlug } from "@landpro/core/derb-store";
+import { SOURCING_CATEGORIES } from "@landpro/shared/sourcing-extract";
 
 export async function GET(req: Request) {
   try {

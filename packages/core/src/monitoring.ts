@@ -1,6 +1,6 @@
-import { after } from "next/server";
-
-// Suivi des erreurs serveur.
+// Suivi des erreurs serveur (sans dépendance à Next.js).
+// L'envoi de l'alerte est différé après la réponse quand l'application a fourni
+// un « différeur » (Next.js : after(), enregistré dans instrumentation.ts).
 // - Toujours : une ligne JSON « [monitoring] » dans les logs Vercel (filtrable).
 // - Optionnel : alerte instantanée si ERROR_WEBHOOK_URL est défini (Slack, Discord,
 //   Google Chat, Make…). Une même erreur n'est envoyée qu'une fois par minute.
@@ -9,6 +9,14 @@ import { after } from "next/server";
 const EXPECTED =
   /Non autorisé|approbation|Workspace introuvable|Profil introuvable|Trop de tentatives|order_limit_reached|subscription_inactive|Accès administrateur requis/i;
 const lastSent = new Map<string, number>();
+
+type Defer = (task: () => Promise<void>) => void;
+const DEFER_KEY = "__landproDeferErrorReport";
+
+/** Enregistre la fonction qui exécute l'envoi après la réponse (ex. after() de Next.js). */
+export function setDeferredSender(defer: Defer) {
+  (globalThis as any)[DEFER_KEY] = defer;
+}
 
 export function reportError(error: unknown, context: string, extra?: Record<string, unknown>) {
   try {
@@ -44,8 +52,10 @@ export function reportError(error: unknown, context: string, extra?: Record<stri
       })
         .then(() => undefined)
         .catch(() => undefined);
+    const defer: Defer | undefined = (globalThis as any)[DEFER_KEY];
     try {
-      after(send);
+      if (!defer) throw new Error("no defer");
+      defer(send);
     } catch {
       void send();
     }

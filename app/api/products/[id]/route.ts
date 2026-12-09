@@ -1,8 +1,8 @@
-import { reportError } from "../../../../lib/monitoring";
+import { reportError } from "@landpro/core/monitoring";
 import { withLandingInvalidation } from "../../../../lib/landing-cache";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../../lib/server-auth";
-import { normalizeProductOptions, normalizeProductVariants } from "../../../../lib/product-variants";
+import { authContext } from "@landpro/core/server-auth";
+import { normalizeProductOptions, normalizeProductVariants } from "@landpro/shared/product-variants";
 
 // Toutes les opérations sont limitées au workspace du compte connecté et approuvé
 // (authContext). Sans ce filtre, un compte pouvait lire, modifier ou supprimer

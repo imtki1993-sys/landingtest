@@ -1,12 +1,12 @@
 // Validation du téléphone des commandes boutique (bug des barres obliques doublées, PR #3).
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../lib/server-auth", () => ({
+vi.mock("@landpro/core/server-auth", () => ({
   adminDb: () => {
     throw new Error("base non disponible dans le test");
   },
 }));
-vi.mock("../lib/monitoring", () => ({ reportError: vi.fn() }));
+vi.mock("@landpro/core/monitoring", () => ({ reportError: vi.fn() }));
 
 const { POST } = await import("../app/api/store-order/route");
 const order = (phone: string) =>

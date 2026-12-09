@@ -4,7 +4,7 @@
 // des images du hero choisies dans l'éditeur, sinon des produits de la boutique.
 import React from "react";
 import { Icon, TRUST_ICONS, img, price, productUrl } from "./SeriesParts";
-import type { SxHeroVariant, SxItem } from "../../lib/store-templates";
+import type { SxHeroVariant, SxItem } from "@landpro/shared/store-templates";
 import type { HeroKit } from "./SeriesHeroes2";
 import "./series-store-3.css";
 

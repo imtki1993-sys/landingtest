@@ -1,10 +1,10 @@
 // Attribution manuelle de commandes à un agent (ou retrait), par le propriétaire.
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../../lib/server-auth";
-import { AGENT_ROLE } from "../../../../lib/team";
-import { isMissingColumn } from "../../../../lib/db-errors";
+import { authContext } from "@landpro/core/server-auth";
+import { AGENT_ROLE } from "@landpro/core/team";
+import { isMissingColumn } from "@landpro/core/db-errors";
 export async function POST(req: Request) {
   try {
     const { s, workspaceId } = await authContext(req);

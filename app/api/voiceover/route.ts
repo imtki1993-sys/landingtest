@@ -1,9 +1,9 @@
 // Voix off darija : historique, génération (Habibi-TTS ou Azure), régénération d'une phrase, suppression.
 // Les fichiers audio sont privés : lus via /api/voiceover/file (lien signé, vérification du compte).
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
-import { authContext } from "../../../lib/server-auth";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
 import {
   availableProviders,
   convertVoice,
@@ -16,10 +16,16 @@ import {
   wavFromPcm,
   type PauseKind,
   type Synthesis,
-} from "../../../lib/voiceover";
-import { geminiStyle } from "../../../lib/gemini-tts";
-import { cleanLexicon, estimateSeconds, groupPassages, normalizeDarija, type Lexicon } from "../../../lib/darija-text";
-import { VOICE_BUCKET, ensureVoiceBucket, voicePath } from "../../../lib/voiceover-storage";
+} from "@landpro/core/voiceover";
+import { geminiStyle } from "@landpro/core/gemini-tts";
+import {
+  cleanLexicon,
+  estimateSeconds,
+  groupPassages,
+  normalizeDarija,
+  type Lexicon,
+} from "@landpro/shared/darija-text";
+import { VOICE_BUCKET, ensureVoiceBucket, voicePath } from "@landpro/core/voiceover-storage";
 
 export const maxDuration = 300;
 const MAX_CHARS = 1500;

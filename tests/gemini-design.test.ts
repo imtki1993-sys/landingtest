@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { designPrompt, ensureOrderForm, frameDocument, sanitizeDesign } from "../lib/gemini-design";
+import { designPrompt, ensureOrderForm, frameDocument, sanitizeDesign } from "@landpro/shared/gemini-design";
 
 describe("landing Gemini de A à Z", () => {
   it("prompt : contrat du formulaire, photos exactes, pas de faux avis, darija RTL", () => {

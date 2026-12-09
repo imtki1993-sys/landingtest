@@ -4,7 +4,7 @@ import SaaSSidebar from "../components/SaaSSidebar";
 import SaaSTopbar from "../components/SaaSTopbar";
 import { useEffect, useMemo, useState } from "react";
 import { readPage, writePage } from "../../lib/page-cache";
-import { generateProductVariants } from "../../lib/product-variants";
+import { generateProductVariants } from "@landpro/shared/product-variants";
 const empty = {
   name: "",
   price: "",

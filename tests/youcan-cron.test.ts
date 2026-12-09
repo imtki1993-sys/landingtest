@@ -2,21 +2,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeDb } from "./helpers/fake-db";
 
 let db: any;
-vi.mock("../lib/ozon", () => ({ serviceDb: () => db }));
+vi.mock("@landpro/core/ozon", () => ({ serviceDb: () => db }));
 const reportError = vi.fn();
-vi.mock("../lib/monitoring", () => ({ reportError: (...a: any[]) => reportError(...a) }));
+vi.mock("@landpro/core/monitoring", () => ({ reportError: (...a: any[]) => reportError(...a) }));
 const listOrders = vi.fn();
 const refreshConnection = vi.fn();
 const subscribe = vi.fn();
 const unsubscribe = vi.fn();
-vi.mock("../lib/youcan/client", () => ({
+vi.mock("@landpro/core/youcan/client", () => ({
   listOrders: (...a: any[]) => listOrders(...a),
   refreshConnection: (...a: any[]) => refreshConnection(...a),
   subscribe: (...a: any[]) => subscribe(...a),
   unsubscribe: (...a: any[]) => unsubscribe(...a),
 }));
 const importYouCanOrder = vi.fn();
-vi.mock("../lib/youcan/import-order", () => ({ importYouCanOrder: (...a: any[]) => importYouCanOrder(...a) }));
+vi.mock("@landpro/core/youcan/import-order", () => ({ importYouCanOrder: (...a: any[]) => importYouCanOrder(...a) }));
 
 vi.stubEnv("CRON_SECRET", "s3cret");
 const { GET } = await import("../app/api/cron/youcan-sync/route");

@@ -4,7 +4,7 @@
 // (Template & style, Accueil, Pages).
 import React, { useState } from "react";
 import TemplateGallery from "./TemplateGallery";
-import { getStoreTemplate } from "../../lib/store-templates";
+import { getStoreTemplate } from "@landpro/shared/store-templates";
 import { switchTemplateSettings } from "./editor/StylePanel";
 
 export default function SeriesTemplatePanel({ store, setStore, settings, setSettings, products }: any) {

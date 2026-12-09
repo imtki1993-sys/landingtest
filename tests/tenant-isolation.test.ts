@@ -1,6 +1,6 @@
 // Isolation des comptes : le serveur lit la base avec la clé secrète (sans RLS), donc chaque requête
 // sur une table qui appartient à un compte doit filtrer ou écrire son workspace_id.
-// Ce test lit le code de l'API et de lib/ : une requête oubliée fait échouer la CI.
+// Ce test lit le code de l'API, de lib/ et des paquets : une requête oubliée fait échouer la CI.
 // Exception voulue (cron de la plateforme, page publique, id déjà vérifié…) : un commentaire
 // « // tenant-ok: <raison> » sur l'une des 3 lignes au-dessus de la requête.
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -68,10 +68,13 @@ describe("isolation des comptes (workspace_id)", () => {
     expect(unscopedQueries(allowed, tables)).toHaveLength(0);
   });
 
-  it("chaque requête de l'API et de lib/ filtre par compte", () => {
-    const problems = [...files(join(ROOT, "app/api")), ...files(join(ROOT, "lib"))].flatMap((f) =>
-      unscopedQueries(readFileSync(f, "utf8"), tables).map((x) => `${f.slice(ROOT.length + 1)} ${x}`),
-    );
+  it("chaque requête de l'API, de lib/ et des paquets filtre par compte", () => {
+    const problems = [
+      ...files(join(ROOT, "app/api")),
+      ...files(join(ROOT, "lib")),
+      ...files(join(ROOT, "packages/core/src")),
+      ...files(join(ROOT, "packages/shared/src")),
+    ].flatMap((f) => unscopedQueries(readFileSync(f, "utf8"), tables).map((x) => `${f.slice(ROOT.length + 1)} ${x}`));
     expect(problems).toEqual([]);
   });
 });

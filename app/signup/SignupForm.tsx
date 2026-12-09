@@ -2,7 +2,7 @@
 // Formulaire d'inscription (style Majorelle). La clé d'activation peut arriver par le lien ?key=LP-...
 import { FormEvent, useEffect, useState } from "react";
 import "../../components/site/auth.css";
-import { formatKey, keyState } from "../../lib/license-format";
+import { formatKey, keyState } from "@landpro/shared/license-format";
 
 const FONTS =
   "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Kufi+Arabic:wght@700;800&display=swap";

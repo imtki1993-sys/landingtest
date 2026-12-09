@@ -1,5 +1,5 @@
-import { storeBuilderDefaults } from "./store-builder-config";
-import { createStoreProV2Config, STORE_PRO_V2_VERSION } from "./store-pro-v2";
+import { storeBuilderDefaults } from "@landpro/shared/store-builder-config";
+import { createStoreProV2Config, STORE_PRO_V2_VERSION } from "@landpro/shared/store-pro-v2";
 
 export type StoreSettings = typeof storeBuilderDefaults & Record<string, any>;
 

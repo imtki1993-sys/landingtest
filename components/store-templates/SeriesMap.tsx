@@ -1,7 +1,7 @@
 // Section « Carte & adresse » : carte Google Maps (sans clé API), adresse, infos pratiques
 // et bouton itinéraire. Sans adresse, rien n'est affiché sur la boutique (un rappel s'affiche dans l'éditeur).
 import React from "react";
-import type { SxBlock } from "../../lib/store-templates";
+import type { SxBlock } from "@landpro/shared/store-templates";
 import { Icon } from "./SeriesParts";
 
 export const mapEmbedUrl = (address: string) =>

@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 type Locale = "darija" | "ar" | "fr" | "en";
-import { getStoreBenchmarkNiche } from "./store-benchmark-niches";
-import { BENCHMARK_TEMPLATE_BLUEPRINTS } from "./benchmark-template-registry";
+import { getStoreBenchmarkNiche } from "@landpro/shared/store-benchmark-niches";
+import { BENCHMARK_TEMPLATE_BLUEPRINTS } from "@landpro/shared/benchmark-template-registry";
 
 function cleanJson(v: string) {
   return JSON.parse(v.replace(/```json|```/g, "").trim());

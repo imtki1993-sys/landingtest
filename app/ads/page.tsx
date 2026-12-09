@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import SaaSSidebar from "../components/SaaSSidebar";
 import SaaSTopbar from "../components/SaaSTopbar";
-import { looksLikeId, metrics, type AdLine, type Campaign } from "../../lib/ads-report";
+import { looksLikeId, metrics, type AdLine, type Campaign } from "@landpro/shared/ads-report";
 
 const URL_PARAMS =
   "utm_source=facebook&utm_medium=paid&utm_campaign={{campaign.name}}&utm_term={{adset.name}}&utm_content={{ad.name}}";

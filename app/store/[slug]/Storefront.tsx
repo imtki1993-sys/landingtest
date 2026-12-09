@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { normalizeStoreSettings } from "../../../lib/store-settings";
-import { getBenchmarkTemplateRuntime } from "../../../lib/benchmark-template-registry";
-import { isStoreProV2 } from "../../../lib/store-pro-v2";
-import { getStoreTemplate } from "../../../lib/store-templates";
+import { getBenchmarkTemplateRuntime } from "@landpro/shared/benchmark-template-registry";
+import { isStoreProV2 } from "@landpro/shared/store-pro-v2";
+import { getStoreTemplate } from "@landpro/shared/store-templates";
 import SeriesStore from "../../../components/store-templates/SeriesStore";
 import WhatsAppButton, { whatsappDigits } from "../../../components/store-templates/WhatsAppButton";
 function UiIcon({ kind }: { kind: "truck" | "cash" | "check" | "play" }) {

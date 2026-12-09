@@ -1,8 +1,8 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { PUBLIC_LANDINGS_TAG } from "./landing-cache";
-import { adminDb } from "./server-auth";
-import { resolvePublishedMetaPixel } from "./meta-pixel";
+import { adminDb } from "@landpro/core/server-auth";
+import { resolvePublishedMetaPixel } from "@landpro/core/meta-pixel";
 
 async function loadPublicLanding(slug: string) {
   const s = adminDb();

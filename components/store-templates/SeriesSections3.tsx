@@ -2,7 +2,7 @@
 // Sections de la Série 3 : offres du jour, mosaïque de bannières, caractéristiques,
 // bande de photos et 12 mises en page de catégories.
 import React, { useEffect, useState } from "react";
-import type { SxBlock, SxCategories } from "../../lib/store-templates";
+import type { SxBlock, SxCategories } from "@landpro/shared/store-templates";
 import { Icon, discount, img, price, productUrl, type SxCtx } from "./SeriesParts";
 import { hl } from "./SeriesSchool";
 

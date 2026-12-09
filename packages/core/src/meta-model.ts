@@ -3,7 +3,7 @@
 // Renvoie une fonction `ask(prompt) → texte`.
 import OpenAI from "openai";
 import { decryptIntegrationSecret } from "./integration-secrets";
-import { META_TEXT_MODEL, type AskModel } from "./store-templates/ai";
+import { META_TEXT_MODEL, type AskModel } from "@landpro/shared/store-templates/ai";
 
 export class MetaModelError extends Error {
   constructor(

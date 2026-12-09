@@ -1,8 +1,8 @@
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../lib/server-auth";
-import { normalizeProductOptions, normalizeProductVariants } from "../../../lib/product-variants";
+import { authContext } from "@landpro/core/server-auth";
+import { normalizeProductOptions, normalizeProductVariants } from "@landpro/shared/product-variants";
 function slugify(v: string) {
   return (
     v

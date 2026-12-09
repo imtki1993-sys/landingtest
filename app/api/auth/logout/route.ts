@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { forgetSession } from "../../../../lib/server-auth";
+import { forgetSession } from "@landpro/core/server-auth";
 export async function POST(req: Request) {
   forgetSession((req.headers.get("cookie") || "").match(/(?:^|;\s*)lm_access=([^;]+)/)?.[1]);
   const r = NextResponse.json({ ok: true });

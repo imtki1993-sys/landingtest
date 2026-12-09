@@ -4,7 +4,7 @@ import SaaSSidebar from "../components/SaaSSidebar";
 import SaaSTopbar from "../components/SaaSTopbar";
 import { useEffect, useMemo, useState } from "react";
 import { readPage, writePage } from "../../lib/page-cache";
-import { orderStage, type OrderStage } from "../../lib/order-stage";
+import { orderStage, type OrderStage } from "@landpro/shared/order-stage";
 export default function Orders() {
   const [orders, setOrders] = useState<any[]>([]),
     [serverKpi, setServerKpi] = useState<any>(null),

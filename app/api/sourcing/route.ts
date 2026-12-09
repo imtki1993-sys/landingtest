@@ -1,11 +1,11 @@
 // Catalogue du Sourcing Derb Omar (partagé entre tous les comptes LandPro).
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
-import { authContext } from "../../../lib/server-auth";
-import { boilerplateLines, extractPhones, guessName, stripBoilerplate } from "../../../lib/sourcing-extract";
-import { maskSupplier, supplierAliases } from "../../../lib/sourcing-privacy";
-import { importedPosts } from "../../../lib/sourcing-import";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
+import { boilerplateLines, extractPhones, guessName, stripBoilerplate } from "@landpro/shared/sourcing-extract";
+import { maskSupplier, supplierAliases } from "@landpro/core/sourcing-privacy";
+import { importedPosts } from "@landpro/core/sourcing-import";
 
 const missing = (e: any) =>
   ["42P01", "PGRST205"].includes(String(e?.code || "")) || /sourcing_/.test(String(e?.message || ""));

@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
-import { serviceDb } from "../../../../lib/ozon";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { serviceDb } from "@landpro/core/ozon";
 import {
   listOrders,
   refreshConnection,
   subscribe,
   unsubscribe,
   type YouCanConnectionRow,
-} from "../../../../lib/youcan/client";
-import { importYouCanOrder } from "../../../../lib/youcan/import-order";
+} from "@landpro/core/youcan/client";
+import { importYouCanOrder } from "@landpro/core/youcan/import-order";
 
 export const maxDuration = 60;
 

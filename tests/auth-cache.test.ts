@@ -9,7 +9,7 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ auth: { getUser
 
 process.env.NEXT_PUBLIC_SUPABASE_URL = "https://x.supabase.co";
 process.env.SUPABASE_SECRET_KEY = "k";
-const { authContext, forgetSession } = await import("../lib/server-auth");
+const { authContext, forgetSession } = await import("@landpro/core/server-auth");
 const req = (t: string) => new Request("https://landpro.online/api/orders", { headers: { cookie: "lm_access=" + t } });
 
 describe("session gardée entre deux appels d'API", () => {

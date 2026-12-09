@@ -3,12 +3,12 @@ import fixture from "./fixtures/youcan-order.json";
 import { fakeDb } from "./helpers/fake-db";
 
 const afterPublicOrder = vi.fn(async () => {});
-vi.mock("../lib/team", () => ({ afterPublicOrder: (...a: any[]) => (afterPublicOrder as any)(...a) }));
+vi.mock("@landpro/core/team", () => ({ afterPublicOrder: (...a: any[]) => (afterPublicOrder as any)(...a) }));
 const reportError = vi.fn();
-vi.mock("../lib/monitoring", () => ({ reportError: (...a: any[]) => reportError(...a) }));
+vi.mock("@landpro/core/monitoring", () => ({ reportError: (...a: any[]) => reportError(...a) }));
 
-import { importYouCanOrder } from "../lib/youcan/import-order";
-import { remainingOrderQuota } from "../lib/order-quota";
+import { importYouCanOrder } from "@landpro/core/youcan/import-order";
+import { remainingOrderQuota } from "@landpro/core/order-quota";
 
 const WS = "ws-1";
 const clone = () => JSON.parse(JSON.stringify(fixture));

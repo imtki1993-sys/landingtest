@@ -1,11 +1,11 @@
 // Équipe de confirmation (propriétaire uniquement) : liste + statistiques, création d'agent,
 // activation / désactivation, suppression, répartition automatique des nouvelles commandes.
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../lib/server-auth";
-import { AGENT_ROLE } from "../../../lib/team";
-import { isMissingColumn } from "../../../lib/db-errors";
+import { authContext } from "@landpro/core/server-auth";
+import { AGENT_ROLE } from "@landpro/core/team";
+import { isMissingColumn } from "@landpro/core/db-errors";
 
 const fail = (e: any, where: string) => {
   if (isMissingColumn(e))

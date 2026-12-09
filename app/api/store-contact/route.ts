@@ -1,7 +1,7 @@
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { adminDb } from "../../../lib/server-auth";
+import { adminDb } from "@landpro/core/server-auth";
 export async function POST(req: Request) {
   try {
     const b = await req.json(),

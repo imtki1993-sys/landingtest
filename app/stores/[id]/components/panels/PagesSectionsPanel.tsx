@@ -1,5 +1,5 @@
 "use client";
-import { BLOCKS, PAGE_LIST } from "../../../../../lib/store-builder-config";
+import { BLOCKS, PAGE_LIST } from "@landpro/shared/store-builder-config";
 import SectionDesignEditor from "../sections/SectionDesignEditor";
 import GalleryEditor from "../sections/GalleryEditor";
 import ContactEditor from "../sections/ContactEditor";

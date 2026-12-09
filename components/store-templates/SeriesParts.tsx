@@ -2,7 +2,7 @@
 // Blocs communs des templates de boutique : carte produit, FAQ, pied de page.
 // Chaque bloc a plusieurs mises en page ; le template choisit la sienne (t.layout).
 import React from "react";
-import type { StoreTemplate } from "../../lib/store-templates";
+import type { StoreTemplate } from "@landpro/shared/store-templates";
 import { whatsappDigits } from "./WhatsAppButton";
 
 /* ───────── contexte partagé ───────── */

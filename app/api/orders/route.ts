@@ -1,16 +1,16 @@
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { authContext, adminDb } from "../../../lib/server-auth";
-import { sendMetaPurchase } from "../../../lib/meta-capi";
-import { hasRecentOrderFromPhone } from "../../../lib/meta-dedupe";
-import { customerRisk } from "../../../lib/order-risk";
-import { blacklistedPhones } from "../../../lib/blacklist";
-import { afterPublicOrder, AGENT_ROLE } from "../../../lib/team";
-import { isMissingColumn } from "../../../lib/db-errors";
-import { hasUtm, utmFrom } from "../../../lib/utm";
-import { orderKpis } from "../../../lib/order-kpis";
+import { authContext, adminDb } from "@landpro/core/server-auth";
+import { sendMetaPurchase } from "@landpro/core/meta-capi";
+import { hasRecentOrderFromPhone } from "@landpro/core/meta-dedupe";
+import { customerRisk } from "@landpro/shared/order-risk";
+import { blacklistedPhones } from "@landpro/core/blacklist";
+import { afterPublicOrder, AGENT_ROLE } from "@landpro/core/team";
+import { isMissingColumn } from "@landpro/core/db-errors";
+import { hasUtm, utmFrom } from "@landpro/shared/utm";
+import { orderKpis } from "@landpro/shared/order-kpis";
 function db() {
   const u = process.env.NEXT_PUBLIC_SUPABASE_URL,
     k = process.env.SUPABASE_SECRET_KEY;

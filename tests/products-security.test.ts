@@ -6,14 +6,14 @@ import { fakeDb } from "./helpers/fake-db";
 const PRODUCT = "11111111-1111-1111-1111-111111111111";
 let current: { db: any; workspaceId: string } | Error;
 
-vi.mock("../lib/server-auth", () => ({
+vi.mock("@landpro/core/server-auth", () => ({
   authContext: async () => {
     if (current instanceof Error) throw current;
     return { s: current.db, workspaceId: current.workspaceId, user: { id: "u" } };
   },
 }));
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
-vi.mock("../lib/monitoring", () => ({ reportError: vi.fn() }));
+vi.mock("@landpro/core/monitoring", () => ({ reportError: vi.fn() }));
 
 const route = await import("../app/api/products/[id]/route");
 const params = { params: Promise.resolve({ id: PRODUCT }) };

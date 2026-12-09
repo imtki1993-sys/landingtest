@@ -3,7 +3,7 @@
 // Contact, FAQ et pages légales. Chaque template choisit sa mise en page (t.layout).
 import React, { useEffect, useMemo, useState } from "react";
 import { MapFrame, mapDirectionsUrl } from "./SeriesMap";
-import { sectionContent } from "../../lib/store-templates";
+import { sectionContent } from "@landpro/shared/store-templates";
 import {
   FaqBlock,
   Icon,

@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isValidYouCanSignature, readState, signState } from "../lib/youcan/security";
+import { isValidYouCanSignature, readState, signState } from "@landpro/core/youcan/security";
 
 const WS = "3f1c2a9e-8b4d-4c1e-9a77-2d5e6f7a8b9c";
 const MIN = 60 * 1000;

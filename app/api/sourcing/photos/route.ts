@@ -1,9 +1,9 @@
 // Réparation immédiate des photos du Sourcing dont le lien Telegram a expiré (appelé par la page quand une image ne charge pas).
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
-import { authContext } from "../../../../lib/server-auth";
-import { repairPosts } from "../../../../lib/sourcing-media";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
+import { repairPosts } from "@landpro/core/sourcing-media";
 
 export const maxDuration = 60;
 const UUID = /^[0-9a-f-]{36}$/i;

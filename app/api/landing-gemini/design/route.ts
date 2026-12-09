@@ -1,12 +1,12 @@
 // Landing Gemini — étape 3 : Gemini dessine toute la page (HTML/CSS) à partir des textes, de la fiche produit et
 // des photos. Enregistrée en brouillon (render « gemini ») ; publiée depuis la page Landing Gemini.
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
-import { authContext } from "../../../../lib/server-auth";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
 import { withLandingInvalidation } from "../../../../lib/landing-cache";
-import { GeminiError, geminiText, imagePart } from "../../../../lib/gemini";
-import { designPrompt, ensureOrderForm, sanitizeDesign } from "../../../../lib/gemini-design";
+import { GeminiError, geminiText, imagePart } from "@landpro/core/gemini";
+import { designPrompt, ensureOrderForm, sanitizeDesign } from "@landpro/shared/gemini-design";
 
 export const maxDuration = 300;
 

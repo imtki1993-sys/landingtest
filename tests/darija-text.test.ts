@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { numberToDarija, normalizeDarija, cleanLexicon, estimateSeconds, GAP } from "../lib/darija-text";
+import { numberToDarija, normalizeDarija, cleanLexicon, estimateSeconds, GAP } from "@landpro/shared/darija-text";
 
 describe("nombres en darija", () => {
   it.each([
@@ -170,7 +170,7 @@ describe("script S11 (test de référence)", () => {
 
 describe("passages lus d'une traite", () => {
   it("regroupe 2-3 phrases (≤ 200 caractères), garde le silence de la dernière", async () => {
-    const { groupPassages } = await import("../lib/darija-text");
+    const { groupPassages } = await import("@landpro/shared/darija-text");
     const r = normalizeDarija(S11, {}, { exact: true });
     const g = groupPassages(r.sentences, r.gaps);
     expect(g.passages.length).toBeGreaterThanOrEqual(5);
@@ -190,7 +190,7 @@ describe("passages lus d'une traite", () => {
     expect(g.inner.at(-1)).toHaveLength(2);
   });
   it("une phrase très longue reste seule", async () => {
-    const { groupPassages } = await import("../lib/darija-text");
+    const { groupPassages } = await import("@landpro/shared/darija-text");
     const long = "ا".repeat(196) + ".";
     expect(groupPassages(["قصيرة.", long, "تانية."], [0.3, 0.3, 0]).passages).toEqual(["قصيرة.", long, "تانية."]);
   });
@@ -211,7 +211,7 @@ describe("scripts vocalisés (harakat)", () => {
     expect(normalizeDarija("السّْبُورْ زوين", { السبور: "السّبور" }).text).toBe("السّبور زوين.");
   });
   it("outils harakat", async () => {
-    const { stripHarakat, hasHarakat } = await import("../lib/darija-text");
+    const { stripHarakat, hasHarakat } = await import("@landpro/shared/darija-text");
     expect(stripHarakat("دَابَا الحَلّْ")).toBe("دابا الحل");
     expect(hasHarakat("دَابَا الحَلّْ")).toBe(true);
     expect(hasHarakat("دابا")).toBe(false);

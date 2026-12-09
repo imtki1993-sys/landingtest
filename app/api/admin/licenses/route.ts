@@ -1,15 +1,15 @@
 // Admin : générer des clés 3 / 6 / 12 mois, les lister, révoquer une clé non utilisée.
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../../lib/server-auth";
+import { authContext } from "@landpro/core/server-auth";
 import {
   generateLicenseCode,
   hashLicenseCode,
   licenseHint,
   licenseSetupMessage,
   offerFor,
-} from "../../../../lib/licenses";
+} from "@landpro/core/licenses";
 
 async function admin(req: Request) {
   const a = await authContext(req);

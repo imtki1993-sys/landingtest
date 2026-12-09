@@ -1,7 +1,7 @@
 // Actions sur les sections de l'accueil, partagées par le panneau « Accueil »
 // et la barre d'actions de l'aperçu. Renvoient les nouveaux réglages de la boutique.
-import { getStoreTemplate } from "../../../lib/store-templates";
-import { addCustomSection, applySectionAction, type SxEditAction } from "../../../lib/store-templates/editing";
+import { getStoreTemplate } from "@landpro/shared/store-templates";
+import { addCustomSection, applySectionAction, type SxEditAction } from "@landpro/shared/store-templates/editing";
 
 export const newBlockId = () => "b_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
 

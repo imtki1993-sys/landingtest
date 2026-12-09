@@ -3,10 +3,10 @@
 // 2) fiches par l'IA, 3) copie des photos récentes, 4) réparation des anciennes photos — chaque étape dans le temps
 // restant (la fonction est coupée à 300 s).
 import { NextResponse } from "next/server";
-import { adminDb } from "../../../../lib/server-auth";
-import { reportError } from "../../../../lib/monitoring";
-import { aiExtractPending, eachLimited, syncChannel } from "../../../../lib/sourcing-sync";
-import { mirrorRecent, repairPending } from "../../../../lib/sourcing-media";
+import { adminDb } from "@landpro/core/server-auth";
+import { reportError } from "@landpro/core/monitoring";
+import { aiExtractPending, eachLimited, syncChannel } from "@landpro/core/sourcing-sync";
+import { mirrorRecent, repairPending } from "@landpro/core/sourcing-media";
 
 export const maxDuration = 300;
 

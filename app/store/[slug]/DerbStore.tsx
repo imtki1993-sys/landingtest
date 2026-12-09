@@ -2,7 +2,7 @@
 // Boutique Derb Omar publique : tout le catalogue du Sourcing, présenté comme la page Sourcing de LandPro
 // (nouveautés par jour, catégories, recherche). Commande directe sur chaque produit, paiement à la livraison.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { DerbItem } from "../../../lib/derb-store";
+import type { DerbItem } from "@landpro/core/derb-store";
 import "./derb-store.css";
 
 const CATS = [

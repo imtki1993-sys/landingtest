@@ -85,3 +85,17 @@ L'ordre réel des sections d'une page vient de `content.section_order` (modifié
 ## Alertes d'erreur
 
 Définir `ERROR_WEBHOOK_URL` (webhook Slack, Discord, Google Chat ou Make) dans Vercel pour recevoir une alerte à chaque erreur serveur (une par minute maximum pour une même erreur). Sans cette variable, les erreurs restent visibles dans les logs Vercel (filtre `[monitoring]`).
+
+## Organisation du code (monorepo)
+
+Le dépôt est un monorepo npm (workspaces). L'application Next.js reste à la racine ; la logique métier vit dans des paquets séparés :
+
+| Dossier | Paquet | Contenu | Peut importer |
+| --- | --- | --- | --- |
+| `packages/shared` | `@landpro/shared` | Code pur utilisé par le navigateur et le serveur : statuts de commande, compteurs, fiabilité client, variantes, templates de boutique | rien d'autre que lui-même |
+| `packages/core` | `@landpro/core` | Logique serveur : auth et accès Supabase, commandes, Ozon, YouCan, sourcing, voix off, Meta, licences, suivi des erreurs | `@landpro/shared` |
+| `app/`, `components/`, `lib/` | application web | Pages, routes d'API, composants, outils d'interface (éditeur, builder) | les deux paquets |
+
+ESLint bloque les imports qui traversent la frontière : un paquet n'importe ni Next.js, ni React, ni l'application web, et `@landpro/shared` n'importe pas `@landpro/core`.
+
+Prochaine étape du plan : une application `apps/api` qui reprend les routes d'`app/api`, domaine par domaine.

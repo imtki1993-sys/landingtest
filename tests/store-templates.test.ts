@@ -12,7 +12,7 @@ import {
   sectionContent,
   seedStoreSettings,
   templateSectionKeys,
-} from "../lib/store-templates";
+} from "@landpro/shared/store-templates";
 
 const SERIE_1_FOLDERS = [
   "001_DdBNP5wICPa",

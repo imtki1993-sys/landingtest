@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { availableProviders, scriptPrompt, synthesize, VOICES } from "../lib/voiceover";
+import { availableProviders, scriptPrompt, synthesize, VOICES } from "@landpro/core/voiceover";
 
 const ENV = { ...process.env };
 afterEach(() => {
@@ -103,7 +103,7 @@ describe("pauses selon la ponctuation", () => {
 
 describe("régénérer une phrase", () => {
   it("phrases brutes : WAV puis découpage d'après les fins de phrase", async () => {
-    const { wavFromPcm, splitSegments } = await import("../lib/voiceover");
+    const { wavFromPcm, splitSegments } = await import("@landpro/core/voiceover");
     const pcm = Buffer.alloc(20);
     for (let i = 0; i < 10; i++) pcm.writeInt16LE(i, i * 2);
     const wav = wavFromPcm(pcm);
@@ -142,7 +142,7 @@ describe("régénérer une phrase", () => {
 
 describe("vocalisation par l'IA", () => {
   it("garde une ligne vocalisée seulement si les mots sont identiques", async () => {
-    const { mergeVocalized } = await import("../lib/voiceover");
+    const { mergeVocalized } = await import("@landpro/core/voiceover");
     const src = "دابا الحل وصل!\n\nطلب دابا";
     const r = mergeVocalized(src, "دَابَا الحَلّْ وْصَلْ!\n\nطَلَّبْ دابا الآن");
     expect(r.text).toBe("دَابَا الحَلّْ وْصَلْ!\n\nطلب دابا");
@@ -154,7 +154,7 @@ describe("vocalisation par l'IA", () => {
 
 describe("voix pub personnalisée", () => {
   it("vérification de l'extrait par le service, problèmes renvoyés", async () => {
-    const { checkReference } = await import("../lib/voiceover");
+    const { checkReference } = await import("@landpro/core/voiceover");
     process.env.TTS_SERVICE_URL = "https://tts.example.com";
     process.env.TTS_SERVICE_TOKEN = "k";
     const f = vi.fn(
@@ -186,7 +186,7 @@ describe("voix pub personnalisée", () => {
 
 describe("conversion de voix", () => {
   it("enregistrement + voix cible envoyés au service, MP3 / WAV / décalage renvoyés", async () => {
-    const { convertVoice } = await import("../lib/voiceover");
+    const { convertVoice } = await import("@landpro/core/voiceover");
     process.env.TTS_SERVICE_URL = "https://tts.example.com";
     process.env.TTS_SERVICE_TOKEN = "k";
     const f = vi.fn(
@@ -205,7 +205,7 @@ describe("conversion de voix", () => {
     expect(out.wav?.toString()).toBe("RIFF");
   });
   it("service pas encore à jour : message clair", async () => {
-    const { convertVoice } = await import("../lib/voiceover");
+    const { convertVoice } = await import("@landpro/core/voiceover");
     process.env.TTS_SERVICE_URL = "https://tts.example.com";
     process.env.TTS_SERVICE_TOKEN = "k";
     vi.stubGlobal(

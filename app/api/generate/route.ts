@@ -1,9 +1,9 @@
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { withLandingInvalidation } from "../../../lib/landing-cache";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../lib/server-auth";
-import { MetaModelError, resolveMetaKey } from "../../../lib/meta-model";
+import { authContext } from "@landpro/core/server-auth";
+import { MetaModelError, resolveMetaKey } from "@landpro/core/meta-model";
 import OpenAI from "openai";
 
 function slugify(s: string) {

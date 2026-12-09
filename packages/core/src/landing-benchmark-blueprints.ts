@@ -1,5 +1,12 @@
-import { BENCHMARK_TEMPLATE_BLUEPRINTS, type BenchmarkTemplateRuntime } from "./benchmark-template-registry";
-import { STORE_BENCHMARK_NICHES, STORE_BENCHMARK_CATEGORIES, getStoreBenchmarkNiche } from "./store-benchmark-niches";
+import {
+  BENCHMARK_TEMPLATE_BLUEPRINTS,
+  type BenchmarkTemplateRuntime,
+} from "@landpro/shared/benchmark-template-registry";
+import {
+  STORE_BENCHMARK_NICHES,
+  STORE_BENCHMARK_CATEGORIES,
+  getStoreBenchmarkNiche,
+} from "@landpro/shared/store-benchmark-niches";
 
 export type LandingBenchmarkBlueprint = {
   id: string;

@@ -1,8 +1,8 @@
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
-import { adminDb, authContext } from "../../../../lib/server-auth";
+import { adminDb, authContext } from "@landpro/core/server-auth";
 import { getPublicLanding } from "../../../../lib/public-landing";
 import { getUiuxLibrary } from "../../../../lib/uiux-library-data";
 

@@ -1,7 +1,7 @@
 // Boutique Derb Omar publique : tout le catalogue du Sourcing, présenté comme la page Sourcing (par jour,
 // catégories, recherche). Prix du client s'il en a mis un, sinon « prix sur demande ». Les acheteurs ne voient
 // jamais le fournisseur, le prix de gros, la quantité minimum ni le contact du grossiste.
-import { boilerplateLines, guessName, stripBoilerplate } from "./sourcing-extract";
+import { boilerplateLines, guessName, stripBoilerplate } from "@landpro/shared/sourcing-extract";
 import { isMirrored } from "./sourcing-media";
 import { maskSupplier, publicDescription } from "./sourcing-privacy";
 import { importedPosts } from "./sourcing-import";

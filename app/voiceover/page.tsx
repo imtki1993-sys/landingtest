@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import SaaSSidebar from "../components/SaaSSidebar";
 import SaaSTopbar from "../components/SaaSTopbar";
-import { hasHarakat, normalizeDarija, stripHarakat, type Lexicon } from "../../lib/darija-text";
+import { hasHarakat, normalizeDarija, stripHarakat, type Lexicon } from "@landpro/shared/darija-text";
 import VoiceRecorder, { type CustomVoice } from "./VoiceRecorder";
 import { toBase64, useRecorder } from "./useRecorder";
 

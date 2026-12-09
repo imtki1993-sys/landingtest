@@ -2,14 +2,14 @@
 // (même format que le générateur d'origine : elle s'ouvre dans l'éditeur habituel). Le générateur d'origine
 // (/api/pages) n'est pas modifié.
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
-import { authContext } from "../../../../lib/server-auth";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
 import { withLandingInvalidation } from "../../../../lib/landing-cache";
 import { landingTemplate } from "../../../../lib/landing-template-presets";
 import { generateUiUxProMaxDesignSystem } from "../../../../lib/uiux-pro-max-engine";
-import { GeminiError, geminiImage, geminiJson, imagePart } from "../../../../lib/gemini";
-import { cleanAnalysis, cleanCopy, copyPrompt, imagePrompt } from "../../../../lib/gemini-landing";
+import { GeminiError, geminiImage, geminiJson, imagePart } from "@landpro/core/gemini";
+import { cleanAnalysis, cleanCopy, copyPrompt, imagePrompt } from "@landpro/core/gemini-landing";
 
 export const maxDuration = 300;
 // photos générées par compte et par 24 h (chaque image est facturée par Google) ; réglable dans Vercel

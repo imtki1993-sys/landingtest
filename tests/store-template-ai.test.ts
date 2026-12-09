@@ -1,6 +1,6 @@
 // Génération IA à partir des templates de séries : choix du template, structure gardée, repli sur le template.
 import { describe, expect, it } from "vitest";
-import { getStoreTemplate, resolveSections, sectionContent } from "../lib/store-templates";
+import { getStoreTemplate, resolveSections, sectionContent } from "@landpro/shared/store-templates";
 import {
   applyTemplateAiContent,
   generateTemplateStore,
@@ -10,7 +10,7 @@ import {
   rewriteStoreTexts,
   templateContentPrompt,
   writableSections,
-} from "../lib/store-templates/ai";
+} from "@landpro/shared/store-templates/ai";
 
 const t = getStoreTemplate("s2-07")!; // Endurance : stats, rows, swatch…
 

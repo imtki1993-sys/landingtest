@@ -1,6 +1,6 @@
 // Renvoi du formulaire par la même personne : pas de second achat envoyé à Meta.
 import { describe, expect, it } from "vitest";
-import { hasRecentOrderFromPhone } from "../lib/meta-dedupe";
+import { hasRecentOrderFromPhone } from "@landpro/core/meta-dedupe";
 
 function fakeDb(tables: Record<string, any[]>) {
   const calls: any[] = [];

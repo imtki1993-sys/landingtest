@@ -2,7 +2,7 @@
 // photo + chiffres en tuiles, appel à l'action avec photo en biais.
 // Les doodles (flèches, étincelles, astérisques) prennent les couleurs du thème.
 import React from "react";
-import type { SxBlock, SxItem } from "../../lib/store-templates";
+import type { SxBlock, SxItem } from "@landpro/shared/store-templates";
 import { Icon } from "./SeriesParts";
 import type { HeroKit } from "./SeriesHeroes2";
 import "./series-school.css";
