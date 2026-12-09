@@ -1,9 +1,9 @@
 // Abonnement du compte connecté : état (GET) et activation d'une clé (POST).
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../lib/server-auth";
-import { activateLicense, daysLeft, LicenseError, LICENSE_OFFERS, licenseSetupMessage } from "../../../lib/licenses";
+import { authContext } from "@landpro/core/server-auth";
+import { activateLicense, daysLeft, LicenseError, LICENSE_OFFERS, licenseSetupMessage } from "@landpro/core/licenses";
 
 const clientIp = (req: Request) =>
   (req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown").split(",")[0].trim();

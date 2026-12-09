@@ -2,12 +2,12 @@
 // La commande arrive dans Commandes (boutique = « site Derb Omar »). Sans prix : total 0, prix à confirmer
 // au téléphone ; le produit est créé dans « Mes produits » sans être mis en vente.
 import { NextResponse, after } from "next/server";
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
-import { adminDb } from "../../../../lib/server-auth";
-import { afterPublicOrder } from "../../../../lib/team";
-import { derbStoreBySlug } from "../../../../lib/derb-store";
-import { importedPosts, importSourcingPost } from "../../../../lib/sourcing-import";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { adminDb } from "@landpro/core/server-auth";
+import { afterPublicOrder } from "@landpro/core/team";
+import { derbStoreBySlug } from "@landpro/core/derb-store";
+import { importedPosts, importSourcingPost } from "@landpro/core/sourcing-import";
 
 function e164(v: string) {
   const x = v.replace(/[^0-9+]/g, "");

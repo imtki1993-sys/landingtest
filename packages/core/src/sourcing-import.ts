@@ -1,6 +1,6 @@
 // Produit du Sourcing Derb Omar → « Mes produits » du compte (photos copiées dans le stockage LandPro,
 // prix de gros gardé comme coût d'achat). Utilisé par l'import et par la boutique Derb Omar.
-import { boilerplateLines, stripBoilerplate } from "./sourcing-extract";
+import { boilerplateLines, stripBoilerplate } from "@landpro/shared/sourcing-extract";
 import { isMirrored } from "./sourcing-media";
 import { publicDescription } from "./sourcing-privacy";
 

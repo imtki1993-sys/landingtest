@@ -1,8 +1,14 @@
 // Synchronisation des canaux Telegram publics du Sourcing Derb Omar (cron + ajout d'un canal).
 import OpenAI from "openai";
 import { fetchChannelPage, type TgPost } from "./telegram-public";
-import { aiPrompt, boilerplateLines, parseAiAnswer, regexExtract, stripBoilerplate } from "./sourcing-extract";
-import { META_TEXT_MODEL } from "./store-templates/ai";
+import {
+  aiPrompt,
+  boilerplateLines,
+  parseAiAnswer,
+  regexExtract,
+  stripBoilerplate,
+} from "@landpro/shared/sourcing-extract";
+import { META_TEXT_MODEL } from "@landpro/shared/store-templates/ai";
 import { mirrorChannelPhoto, mirrorFromPage } from "./sourcing-media";
 
 export interface ChannelRow {

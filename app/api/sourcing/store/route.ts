@@ -2,10 +2,10 @@
 // client a mis en prix. Les nouveaux produits des grossistes apparaissent dans « À mettre en prix » ;
 // le client fixe son prix de vente et le produit passe en vente dans la boutique.
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
-import { authContext } from "../../../../lib/server-auth";
-import { getStoreTemplate, seedStoreSettings } from "../../../../lib/store-templates";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
+import { getStoreTemplate, seedStoreSettings } from "@landpro/shared/store-templates";
 
 const TEMPLATE = "s1-08"; // « Marketplace Gris » : boutique multi-catégories
 const fail = (e: any, where: string) => {

@@ -6,7 +6,7 @@ import SaaSSidebar from "../components/SaaSSidebar";
 import SaaSTopbar from "../components/SaaSTopbar";
 import { uploadImages } from "../../lib/builder-images";
 import { LANDING_TEMPLATE_PRESETS } from "../../lib/landing-template-presets";
-import type { ProductAnalysis } from "../../lib/gemini-landing";
+import type { ProductAnalysis } from "@landpro/core/gemini-landing";
 import GeminiLanding from "../../components/public/GeminiLanding";
 
 const LANGS: [string, string][] = [

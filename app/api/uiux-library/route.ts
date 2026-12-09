@@ -1,5 +1,5 @@
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";

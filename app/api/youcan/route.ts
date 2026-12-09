@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { authContext } from "../../../lib/server-auth";
-import { reportError } from "../../../lib/monitoring";
-import { publicMessage } from "../../../lib/public-error";
-import { unsubscribe, type YouCanConnectionRow } from "../../../lib/youcan/client";
+import { authContext } from "@landpro/core/server-auth";
+import { reportError } from "@landpro/core/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { unsubscribe, type YouCanConnectionRow } from "@landpro/core/youcan/client";
 
 export async function GET(req: Request) {
   try {

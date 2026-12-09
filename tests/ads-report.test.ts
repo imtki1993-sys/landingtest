@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { buildAdsReport, metrics, type AdsRow } from "../lib/ads-report";
-import { utmFrom } from "../lib/utm";
+import { buildAdsReport, metrics, type AdsRow } from "@landpro/shared/ads-report";
+import { utmFrom } from "@landpro/shared/utm";
 
 const row = (p: Partial<AdsRow>): AdsRow => ({
   campaign: null,

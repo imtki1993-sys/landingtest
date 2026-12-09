@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { findAudio, geminiStyle, pcmFromAudio, pcmToMp3 } from "../lib/gemini-tts";
-import { synthesize, wavFromPcm, VOICES, availableProviders } from "../lib/voiceover";
+import { findAudio, geminiStyle, pcmFromAudio, pcmToMp3 } from "@landpro/core/gemini-tts";
+import { synthesize, wavFromPcm, VOICES, availableProviders } from "@landpro/core/voiceover";
 
 afterEach(() => {
   vi.unstubAllGlobals();

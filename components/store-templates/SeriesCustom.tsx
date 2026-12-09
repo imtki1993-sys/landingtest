@@ -2,7 +2,7 @@
 // heros « estate » et « clinic », présentation + chiffres, services, expert,
 // cartes points forts et catégories en trio.
 import React from "react";
-import type { SxBlock, SxItem } from "../../lib/store-templates";
+import type { SxBlock, SxItem } from "@landpro/shared/store-templates";
 import { Icon } from "./SeriesParts";
 import type { HeroKit } from "./SeriesHeroes2";
 import { hl, plain } from "./SeriesSchool";

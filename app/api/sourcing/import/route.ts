@@ -1,9 +1,9 @@
 // Importe un produit du Sourcing Derb Omar dans « Mes produits » (et donc dans la boutique Derb Omar du compte).
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
-import { authContext } from "../../../../lib/server-auth";
-import { ImportError, importSourcingPost } from "../../../../lib/sourcing-import";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
+import { ImportError, importSourcingPost } from "@landpro/core/sourcing-import";
 
 export const maxDuration = 60;
 

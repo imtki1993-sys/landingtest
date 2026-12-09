@@ -1,9 +1,9 @@
 // Liste noire de numéros du compte : lister, bloquer, débloquer.
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../lib/server-auth";
-import { toE164 } from "../../../lib/order-risk";
+import { authContext } from "@landpro/core/server-auth";
+import { toE164 } from "@landpro/shared/order-risk";
 
 const SETUP =
   "La liste noire n’est pas encore installée : exécute le fichier supabase/migrations/20261009150000_phone_blacklist.sql dans Supabase (SQL Editor).";

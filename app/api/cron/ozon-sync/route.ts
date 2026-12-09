@@ -1,8 +1,8 @@
-import { publicMessage } from "../../../../lib/public-error";
-import { openCarrierSettings } from "../../../../lib/carrier-secrets";
-import { reportError } from "../../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { openCarrierSettings } from "@landpro/core/carrier-secrets";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { serviceDb, syncOzonOrder } from "../../../../lib/ozon";
+import { serviceDb, syncOzonOrder } from "@landpro/core/ozon";
 export const maxDuration = 60;
 export async function GET(req: Request) {
   try {

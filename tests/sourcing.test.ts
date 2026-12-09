@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { syncChannel } from "../lib/sourcing-sync";
-import { channelUsername, parseChannelPage, htmlText, fetchChannelPage } from "../lib/telegram-public";
+import { syncChannel } from "@landpro/core/sourcing-sync";
+import { channelUsername, parseChannelPage, htmlText, fetchChannelPage } from "@landpro/core/telegram-public";
 import {
   extractPrice,
   extractMinQty,
@@ -9,7 +9,7 @@ import {
   guessName,
   regexExtract,
   parseAiAnswer,
-} from "../lib/sourcing-extract";
+} from "@landpro/shared/sourcing-extract";
 
 const PAGE = `<!DOCTYPE html><html><body>
 <div class="tgme_channel_info"><div class="tgme_channel_info_header"><i class="tgme_page_photo_image bgcolor2" data-content="D"><img src="https://cdn4.telesco.pe/file/avatar.jpg"></i>
@@ -168,7 +168,7 @@ describe("synchronisation d'un canal", () => {
 
 describe("WhatsApp et signature du canal", () => {
   it("tous les numéros du message, liens wa.me compris, sans doublon", async () => {
-    const { extractPhones, formatPhone } = await import("../lib/sourcing-extract");
+    const { extractPhones, formatPhone } = await import("@landpro/shared/sourcing-extract");
     const t =
       "واتساب:\nhttps://wa.me/212660445670\nhttps://wa.me/212664267036\nhttps://wa.me/212660505949\n📞 الاتصال: 0660445670";
     expect(extractPhones(t)).toEqual(["212660445670", "212664267036", "212660505949"]);
@@ -176,7 +176,7 @@ describe("WhatsApp et signature du canal", () => {
     expect(formatPhone("212660445670")).toBe("06 60 44 56 70");
   });
   it("la signature répétée n'est pas le nom du produit", async () => {
-    const { boilerplateLines, stripBoilerplate, guessName } = await import("../lib/sourcing-extract");
+    const { boilerplateLines, stripBoilerplate, guessName } = await import("@landpro/shared/sourcing-extract");
     const sig = "📦 TOP JEMLA\nأفضل السلع بالجملة بأثمنة تنافسية\nواتساب:\nhttps://wa.me/212660445670";
     const texts = ["حبل حديدي للكلاب", "خيمة للحيوانات قابلة للطي", "قنينة ماء 2 لتر", "لعبة مقود للأطفال"].map(
       (p) => sig + "\n" + p,
@@ -187,7 +187,7 @@ describe("WhatsApp et signature du canal", () => {
     expect(boilerplateLines(texts.slice(0, 2)).size).toBe(0); // trop peu de messages pour décider
   });
   it("numéro de la description du canal (capture du vendeur)", async () => {
-    const { extractPhones } = await import("../lib/sourcing-extract");
+    const { extractPhones } = await import("@landpro/shared/sourcing-extract");
     const desc =
       "مرحبا بكم 😍\nبيع ملابس بالجملة بثمن المصنع الجودة الجيدة و الثمن المناسب\nواتساب 👇\nhttps://wa.me/212643837289\n\nالهاتف 👇\n\n0643837289\n\nرابط تيليكرام 👇\nhttps://t.me/bi3bjemla";
     expect(extractPhones(desc)).toEqual(["212643837289"]);
@@ -197,7 +197,7 @@ describe("WhatsApp et signature du canal", () => {
 describe("import par date", () => {
   afterEach(() => vi.unstubAllGlobals());
   it("remonte les pages jusqu'à la date demandée, sans boucler", async () => {
-    const { backfillChannel } = await import("../lib/sourcing-sync");
+    const { backfillChannel } = await import("@landpro/core/sourcing-sync");
     const f = tgFetch();
     vi.stubGlobal("fetch", f);
     const { s } = fakeDb([500]);

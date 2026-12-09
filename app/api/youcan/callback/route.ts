@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { authContext } from "../../../../lib/server-auth";
-import { reportError } from "../../../../lib/monitoring";
-import { encryptIntegrationSecret } from "../../../../lib/integration-secrets";
-import { exchangeCode, subscribe, type YouCanConnectionRow } from "../../../../lib/youcan/client";
-import { readState } from "../../../../lib/youcan/security";
+import { authContext } from "@landpro/core/server-auth";
+import { reportError } from "@landpro/core/monitoring";
+import { encryptIntegrationSecret } from "@landpro/core/integration-secrets";
+import { exchangeCode, subscribe, type YouCanConnectionRow } from "@landpro/core/youcan/client";
+import { readState } from "@landpro/core/youcan/security";
 
 const SCOPES = ["read-orders", "read-rest-hooks", "edit-rest-hooks", "delete-rest-hooks"];
 const EVENTS = ["order.created", "order.updated"];

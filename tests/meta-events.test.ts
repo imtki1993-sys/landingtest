@@ -2,8 +2,8 @@
 import { createHash } from "crypto";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../lib/server-auth", () => ({ adminDb: () => ({}) }));
-vi.mock("../lib/integration-secrets", () => ({ decryptIntegrationSecret: () => "" }));
+vi.mock("@landpro/core/server-auth", () => ({ adminDb: () => ({}) }));
+vi.mock("@landpro/core/integration-secrets", () => ({ decryptIntegrationSecret: () => "" }));
 
 import {
   cleanFbId,
@@ -13,8 +13,8 @@ import {
   normalizeCity,
   normalizeMaPhone,
   purchaseEventId,
-} from "../lib/meta-events";
-import { buildPurchaseEvent } from "../lib/meta-capi";
+} from "@landpro/shared/meta-events";
+import { buildPurchaseEvent } from "@landpro/core/meta-capi";
 
 const sha = (v: string) => createHash("sha256").update(v).digest("hex");
 

@@ -10,8 +10,8 @@ import {
   getStoreTemplate,
   seedStoreSettings,
   type SxLayout,
-} from "../../../lib/store-templates";
-import { resetStyle } from "../../../lib/store-templates/editing";
+} from "@landpro/shared/store-templates";
+import { resetStyle } from "@landpro/shared/store-templates/editing";
 import { ChoiceField, ImagePicker, TextField } from "./fields";
 
 const FONTS = [

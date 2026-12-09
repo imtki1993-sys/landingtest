@@ -1,8 +1,8 @@
-import { adminDb } from "../../../../lib/server-auth";
+import { adminDb } from "@landpro/core/server-auth";
 import { cookies } from "next/headers";
 import Storefront from "../Storefront";
 import DerbStore from "../DerbStore";
-import { derbCatalog, isAdminWorkspace } from "../../../../lib/derb-store";
+import { derbCatalog, isAdminWorkspace } from "@landpro/core/derb-store";
 import DocumentLang from "../../../../components/public/DocumentLang";
 import type { Metadata } from "next";
 import { cache } from "react";

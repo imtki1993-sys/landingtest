@@ -1,11 +1,11 @@
 // Ajoute des harakat au script par Meta AI ; une ligne n'est gardée que si ses mots sont strictement inchangés.
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
-import { authContext } from "../../../../lib/server-auth";
-import { metaAsk, MetaModelError } from "../../../../lib/meta-model";
-import { parseJsonReply } from "../../../../lib/store-templates/ai";
-import { mergeVocalized, vocalizePrompt } from "../../../../lib/voiceover";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
+import { metaAsk, MetaModelError } from "@landpro/core/meta-model";
+import { parseJsonReply } from "@landpro/shared/store-templates/ai";
+import { mergeVocalized, vocalizePrompt } from "@landpro/core/voiceover";
 
 export const maxDuration = 60;
 

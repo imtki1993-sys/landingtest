@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeDb } from "./helpers/fake-db";
-import { decryptIntegrationSecret, encryptIntegrationSecret } from "../lib/integration-secrets";
+import { decryptIntegrationSecret, encryptIntegrationSecret } from "@landpro/core/integration-secrets";
 import {
   authorizeUrl,
   exchangeCode,
@@ -13,7 +13,7 @@ import {
   youcanApi,
   youcanWebhookUrl,
   type YouCanConnectionRow,
-} from "../lib/youcan/client";
+} from "@landpro/core/youcan/client";
 
 const json = (body: any, status = 200) => new Response(JSON.stringify(body), { status });
 

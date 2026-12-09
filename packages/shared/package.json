@@ -1,0 +1,10 @@
+{
+  "name": "@landpro/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Code pur partagé entre le navigateur et le serveur : statuts, compteurs, fiabilité client, variantes, templates.",
+  "exports": {
+    "./store-templates": "./src/store-templates/index.ts",
+    "./*": "./src/*.ts"
+  }
+}

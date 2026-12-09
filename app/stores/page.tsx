@@ -3,9 +3,9 @@ import Link from "next/link";
 import SaaSSidebar from "../components/SaaSSidebar";
 import SaaSTopbar from "../components/SaaSTopbar";
 import { useEffect, useMemo, useState } from "react";
-import { STORE_BENCHMARK_CATEGORIES, STORE_BENCHMARK_NICHES } from "../../lib/store-benchmark-niches";
+import { STORE_BENCHMARK_CATEGORIES, STORE_BENCHMARK_NICHES } from "@landpro/shared/store-benchmark-niches";
 import TemplateGallery from "../../components/store-templates/TemplateGallery";
-import { getStoreTemplate } from "../../lib/store-templates";
+import { getStoreTemplate } from "@landpro/shared/store-templates";
 
 const DEMOS = [
   ["Running Pro", "Sneakers", "Performance"],

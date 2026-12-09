@@ -1,9 +1,9 @@
 // Fichier audio d'une voix off (privé) : vérifie le compte puis redirige vers un lien signé de 1 h.
 // ?id=…&format=mp3|wav&dl=1 (dl : téléchargement avec un nom de fichier lisible)
 import { NextResponse } from "next/server";
-import { reportError } from "../../../../lib/monitoring";
-import { authContext } from "../../../../lib/server-auth";
-import { voicePath } from "../../../../lib/voiceover-storage";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
+import { voicePath } from "@landpro/core/voiceover-storage";
 
 const slug = (t: string) =>
   (t || "voix-off")

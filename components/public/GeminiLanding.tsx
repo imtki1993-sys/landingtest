@@ -3,7 +3,7 @@
 // autre origine que LandPro). Le script de liaison du cadre envoie la hauteur, le début du formulaire et la commande ;
 // la commande est enregistrée par la page LandPro (mêmes commandes, Pixel et API Conversions que les autres landings).
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { frameDocument } from "../../lib/gemini-design";
+import { frameDocument } from "@landpro/shared/gemini-design";
 
 export interface GeminiOrder {
   fields: { name: string; phone: string; city: string; address: string };

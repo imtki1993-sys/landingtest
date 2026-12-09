@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 const getPublicLanding = vi.fn();
 vi.mock("../lib/public-landing", () => ({ getPublicLanding }));
 vi.mock("../lib/uiux-library-data", () => ({ getUiuxLibrary: () => ({ styles: [] }) }));
-vi.mock("../lib/monitoring", () => ({ reportError: vi.fn() }));
-vi.mock("../lib/server-auth", () => ({
+vi.mock("@landpro/core/monitoring", () => ({ reportError: vi.fn() }));
+vi.mock("@landpro/core/server-auth", () => ({
   authContext: async () => {
     throw new Error("Non autorisé");
   },

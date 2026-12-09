@@ -1,9 +1,9 @@
-import { publicMessage } from "../../../../../lib/public-error";
-import { reportError } from "../../../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../../../lib/server-auth";
-import { openCarrierSettings } from "../../../../../lib/carrier-secrets";
-import { syncOzonOrder } from "../../../../../lib/ozon";
+import { authContext } from "@landpro/core/server-auth";
+import { openCarrierSettings } from "@landpro/core/carrier-secrets";
+import { syncOzonOrder } from "@landpro/core/ozon";
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params,

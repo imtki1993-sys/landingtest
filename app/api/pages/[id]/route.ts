@@ -1,9 +1,9 @@
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { withLandingInvalidation } from "../../../../lib/landing-cache";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
-import { adminDb, authContext } from "../../../../lib/server-auth";
+import { adminDb, authContext } from "@landpro/core/server-auth";
 
 /** Recopie le contenu publié (seo.ai_content, images, pixel) dans la version publiée de la page. */
 async function syncPublishedVersion(landingPageId: string, workspaceId: string, liveSeo: any) {

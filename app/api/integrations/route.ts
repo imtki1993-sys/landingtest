@@ -1,8 +1,8 @@
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../lib/server-auth";
-import { encryptIntegrationSecret } from "../../../lib/integration-secrets";
+import { authContext } from "@landpro/core/server-auth";
+import { encryptIntegrationSecret } from "@landpro/core/integration-secrets";
 export async function GET(req: Request) {
   try {
     const { s, workspaceId } = await authContext(req);

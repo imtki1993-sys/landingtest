@@ -8,8 +8,8 @@ import {
   resolveSections,
   sectionContent,
   sectionType,
-} from "../lib/store-templates";
-import { addCustomSection, addSection, applySectionAction, resetStyle } from "../lib/store-templates/editing";
+} from "@landpro/shared/store-templates";
+import { addCustomSection, addSection, applySectionAction, resetStyle } from "@landpro/shared/store-templates/editing";
 
 const t = getStoreTemplate("s1-11")!;
 

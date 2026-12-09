@@ -17,7 +17,7 @@ describe("suivi des erreurs", () => {
   });
 
   it("ignore les refus normaux (non connecté, quota, anti-spam)", async () => {
-    const { reportError } = await import("../lib/monitoring");
+    const { reportError } = await import("@landpro/core/monitoring");
     reportError(new Error("Non autorisé"), "api/x");
     reportError(new Error("Trop de tentatives. Réessayez"), "api/x");
     expect(console.error).not.toHaveBeenCalled();
@@ -25,7 +25,7 @@ describe("suivi des erreurs", () => {
   });
 
   it("journalise une vraie erreur et envoie une seule alerte par minute", async () => {
-    const { reportError } = await import("../lib/monitoring");
+    const { reportError } = await import("@landpro/core/monitoring");
     reportError(new Error("fetch failed"), "api/store-order");
     reportError(new Error("fetch failed"), "api/store-order");
     expect(console.error).toHaveBeenCalledTimes(2);
@@ -35,7 +35,7 @@ describe("suivi des erreurs", () => {
 
   it("ne casse jamais la requête, même si l'alerte échoue", async () => {
     fetchMock.mockRejectedValue(new Error("réseau"));
-    const { reportError } = await import("../lib/monitoring");
+    const { reportError } = await import("@landpro/core/monitoring");
     expect(() => reportError(new Error("boom"), "api/y")).not.toThrow();
   });
 });

@@ -3,7 +3,7 @@
 // (s90-05, maquette Studds) : heros, sections propres et pieds de page.
 // Les noms et photos sont ceux de la boutique ; la mise en page suit la maquette.
 import React, { useEffect, useState } from "react";
-import type { SxBlock } from "../../lib/store-templates";
+import type { SxBlock } from "@landpro/shared/store-templates";
 import { Icon, img, price, productUrl, tr, type SxCtx } from "./SeriesParts";
 import type { Hero3Kit } from "./SeriesHeroes3";
 import { whatsappDigits } from "./WhatsAppButton";

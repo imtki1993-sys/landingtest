@@ -1,10 +1,10 @@
 // Analyse des pubs : rapport par campagne / pub (ads_report), dépense saisie par le vendeur
 // (par période) et noms lisibles donnés aux campagnes / pubs.
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
-import { authContext } from "../../../lib/server-auth";
-import { buildAdsReport, type AdsRow } from "../../../lib/ads-report";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
+import { buildAdsReport, type AdsRow } from "@landpro/shared/ads-report";
 
 /** Fonction, table ou colonne absente : un script SQL de l'analyse des pubs n'a pas été lancé. */
 const missing = (e: any) =>

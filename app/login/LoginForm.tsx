@@ -2,7 +2,7 @@
 // Formulaire de connexion (style Majorelle). Un compte en attente peut saisir sa clé ici.
 import { FormEvent, useEffect, useState } from "react";
 import AuthShell from "../../components/site/AuthShell";
-import { formatKey, keyState } from "../../lib/license-format";
+import { formatKey, keyState } from "@landpro/shared/license-format";
 
 /** Page demandée avant la redirection vers la connexion (chemin interne uniquement). */
 function safeNext(raw: string | null) {

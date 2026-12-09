@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { geminiImage, geminiJson } from "../lib/gemini";
-import { analyzePrompt, cleanAnalysis, cleanCopy, copyPrompt, imagePrompt } from "../lib/gemini-landing";
+import { geminiImage, geminiJson } from "@landpro/core/gemini";
+import { analyzePrompt, cleanAnalysis, cleanCopy, copyPrompt, imagePrompt } from "@landpro/core/gemini-landing";
 
 afterEach(() => {
   vi.unstubAllGlobals();

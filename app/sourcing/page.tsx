@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import SaaSSidebar from "../components/SaaSSidebar";
 import SaaSTopbar from "../components/SaaSTopbar";
-import { formatPhone, SOURCING_CATEGORIES } from "../../lib/sourcing-extract";
+import { formatPhone, SOURCING_CATEGORIES } from "@landpro/shared/sourcing-extract";
 
 interface Item {
   id: string;

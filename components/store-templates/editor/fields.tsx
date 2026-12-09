@@ -1,7 +1,7 @@
 "use client";
 // Champs réutilisables de l'éditeur des templates de boutique.
 import React, { useState } from "react";
-import type { SxItem } from "../../../lib/store-templates";
+import type { SxItem } from "@landpro/shared/store-templates";
 import "./editor.css";
 
 /** Téléverse une image dans le stockage de la boutique et renvoie son URL publique. */

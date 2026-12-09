@@ -1,7 +1,7 @@
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../lib/server-auth";
+import { authContext } from "@landpro/core/server-auth";
 export const runtime = "nodejs";
 export async function POST(req: Request) {
   try {

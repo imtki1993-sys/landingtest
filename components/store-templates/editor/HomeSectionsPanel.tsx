@@ -12,8 +12,8 @@ import {
   sectionType,
   type SxBlock,
   type SxSectionType,
-} from "../../../lib/store-templates";
-import { addCustomSection, addSection, type SxEditAction } from "../../../lib/store-templates/editing";
+} from "@landpro/shared/store-templates";
+import { addCustomSection, addSection, type SxEditAction } from "@landpro/shared/store-templates/editing";
 import { homeAction } from "./actions";
 import { createStoreBlock } from "../../../lib/store-section-engine";
 import { ImagePicker, ItemsEditor, TextField, uploadStoreImage } from "./fields";

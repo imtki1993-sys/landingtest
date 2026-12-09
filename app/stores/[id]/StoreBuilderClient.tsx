@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { PAGE_LIST, storeBuilderDefaults as defaults } from "../../../lib/store-builder-config";
+import { PAGE_LIST, storeBuilderDefaults as defaults } from "@landpro/shared/store-builder-config";
 import StoreBuilderTopbar from "./components/StoreBuilderTopbar";
 import StorePreviewCanvas from "./components/StorePreviewCanvas";
 import StoreBuilderSidebar from "./components/StoreBuilderSidebar";
@@ -12,7 +12,7 @@ import ProductsPanel from "./components/panels/ProductsPanel";
 import HomePanel from "./components/panels/HomePanel";
 import PagesSectionsPanel from "./components/panels/PagesSectionsPanel";
 import { normalizeStoreSettings } from "../../../lib/store-settings";
-import { getStoreTemplate, isSeriesTemplate, withTemplateTexts } from "../../../lib/store-templates";
+import { getStoreTemplate, isSeriesTemplate, withTemplateTexts } from "@landpro/shared/store-templates";
 import "../../../components/store-templates/editor/editor.css";
 import StylePanel, { switchTemplateSettings } from "../../../components/store-templates/editor/StylePanel";
 import HomeSectionsPanel from "../../../components/store-templates/editor/HomeSectionsPanel";

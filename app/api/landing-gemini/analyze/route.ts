@@ -1,10 +1,10 @@
 // Landing Gemini — étape 1 : analyse des vraies photos du produit (fiche à valider par le vendeur).
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
-import { authContext } from "../../../../lib/server-auth";
-import { GeminiError, geminiJson, imagePart } from "../../../../lib/gemini";
-import { analyzePrompt, cleanAnalysis } from "../../../../lib/gemini-landing";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
+import { GeminiError, geminiJson, imagePart } from "@landpro/core/gemini";
+import { analyzePrompt, cleanAnalysis } from "@landpro/core/gemini-landing";
 
 export const maxDuration = 90;
 

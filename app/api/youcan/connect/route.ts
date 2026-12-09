@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { authContext } from "../../../../lib/server-auth";
-import { reportError } from "../../../../lib/monitoring";
-import { authorizeUrl } from "../../../../lib/youcan/client";
-import { signState } from "../../../../lib/youcan/security";
+import { authContext } from "@landpro/core/server-auth";
+import { reportError } from "@landpro/core/monitoring";
+import { authorizeUrl } from "@landpro/core/youcan/client";
+import { signState } from "@landpro/core/youcan/security";
 
 export async function GET(req: Request) {
   let workspaceId: string;

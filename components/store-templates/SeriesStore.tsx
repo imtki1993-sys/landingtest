@@ -17,7 +17,7 @@ import {
   type StoreTemplate,
   type SxBlock,
   type SxSectionType,
-} from "../../lib/store-templates";
+} from "@landpro/shared/store-templates";
 import {
   FaqBlock,
   Icon,
@@ -72,7 +72,7 @@ import {
   SpecsSection,
 } from "./SeriesSections3";
 import { CtaPhotoSection, FeaturesSection, PhotoStatsSection, heroSchool, hl, plain } from "./SeriesSchool";
-import { storeBuilderDefaults } from "../../lib/store-builder-config";
+import { storeBuilderDefaults } from "@landpro/shared/store-builder-config";
 import "./series-store.css";
 
 type Txt = Record<string, string>;

@@ -1,9 +1,9 @@
 // Tâche quotidienne : un abonnement par clé dont la période est terminée passe en « past_due »
 // (les commandes publiques et la création de pages sont alors bloquées jusqu'au renouvellement).
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { adminDb } from "../../../../lib/server-auth";
+import { adminDb } from "@landpro/core/server-auth";
 export async function GET(req: Request) {
   try {
     const secret = process.env.CRON_SECRET;

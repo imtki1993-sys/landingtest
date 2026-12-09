@@ -1,11 +1,11 @@
 // Voix pub personnalisées du compte : un extrait de 4 à 12 s lu avec le ton d'une pub (consentement obligatoire).
 // Le modèle imite le ton de l'extrait : c'est ce qui donne l'énergie « vendeur » que les voix du corpus n'ont pas.
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
-import { authContext } from "../../../../lib/server-auth";
-import { checkReference } from "../../../../lib/voiceover";
-import { VOICE_BUCKET, ensureVoiceBucket } from "../../../../lib/voiceover-storage";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
+import { checkReference } from "@landpro/core/voiceover";
+import { VOICE_BUCKET, ensureVoiceBucket } from "@landpro/core/voiceover-storage";
 
 export const maxDuration = 120;
 const MAX_VOICES = 10;

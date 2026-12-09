@@ -1,8 +1,8 @@
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { activateLicense, LicenseError, normalizeLicenseCode } from "../../../../lib/licenses";
+import { activateLicense, LicenseError, normalizeLicenseCode } from "@landpro/core/licenses";
 export async function POST(req: Request) {
   try {
     const { email, password, license_key } = await req.json();

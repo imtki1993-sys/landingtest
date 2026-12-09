@@ -1,6 +1,6 @@
 // Équipe de confirmation : droits de l'agent et répartition automatique des commandes.
 import { describe, expect, it } from "vitest";
-import { agentCanAccess, autoAssign, pickAgent } from "../lib/team";
+import { agentCanAccess, autoAssign, pickAgent } from "@landpro/core/team";
 
 describe("droits d'un agent", () => {
   it("peut voir ses commandes et changer leur statut d'appel", () => {

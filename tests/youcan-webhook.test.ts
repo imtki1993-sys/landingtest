@@ -4,13 +4,13 @@ import { fakeDb } from "./helpers/fake-db";
 
 vi.mock("next/server", async (orig) => ({ ...(await orig<any>()), after: (fn: any) => fn() }));
 let db: any;
-vi.mock("../lib/server-auth", () => ({ adminDb: () => db }));
+vi.mock("@landpro/core/server-auth", () => ({ adminDb: () => db }));
 const reportError = vi.fn();
-vi.mock("../lib/monitoring", () => ({ reportError: (...a: any[]) => reportError(...a) }));
+vi.mock("@landpro/core/monitoring", () => ({ reportError: (...a: any[]) => reportError(...a) }));
 const getOrder = vi.fn();
-vi.mock("../lib/youcan/client", () => ({ getOrder: (...a: any[]) => getOrder(...a) }));
+vi.mock("@landpro/core/youcan/client", () => ({ getOrder: (...a: any[]) => getOrder(...a) }));
 const importYouCanOrder = vi.fn();
-vi.mock("../lib/youcan/import-order", () => ({ importYouCanOrder: (...a: any[]) => importYouCanOrder(...a) }));
+vi.mock("@landpro/core/youcan/import-order", () => ({ importYouCanOrder: (...a: any[]) => importYouCanOrder(...a) }));
 
 vi.stubEnv("YOUCAN_CLIENT_SECRET", "csecret");
 const { POST } = await import("../app/api/youcan/webhook/[id]/route");

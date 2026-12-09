@@ -1,13 +1,13 @@
 // Réécrit avec Meta AI les textes d'une boutique (éditeur) : renvoie les nouveaux réglages,
 // sans les enregistrer — le marchand voit le résultat dans l'aperçu, peut annuler, puis enregistre.
 import { NextResponse } from "next/server";
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
-import { authContext } from "../../../../lib/server-auth";
-import { getStoreTemplate } from "../../../../lib/store-templates";
-import { parseJsonReply, rewriteStoreTexts, templateContentPrompt } from "../../../../lib/store-templates/ai";
-import { aiProductList } from "../../../../lib/store-templates/ai-input";
-import { metaAsk, MetaModelError } from "../../../../lib/meta-model";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { authContext } from "@landpro/core/server-auth";
+import { getStoreTemplate } from "@landpro/shared/store-templates";
+import { parseJsonReply, rewriteStoreTexts, templateContentPrompt } from "@landpro/shared/store-templates/ai";
+import { aiProductList } from "@landpro/shared/store-templates/ai-input";
+import { metaAsk, MetaModelError } from "@landpro/core/meta-model";
 
 // la génération IA peut prendre plus de 10 s
 export const maxDuration = 60;

@@ -1,9 +1,9 @@
-import { publicMessage } from "../../../../lib/public-error";
-import { reportError } from "../../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { withLandingInvalidation } from "../../../../lib/landing-cache";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../../lib/server-auth";
-import { safeFetch, UnsafeUrlError } from "../../../../lib/safe-fetch";
+import { authContext } from "@landpro/core/server-auth";
+import { safeFetch, UnsafeUrlError } from "@landpro/core/safe-fetch";
 function slugify(v: string) {
   return (
     v

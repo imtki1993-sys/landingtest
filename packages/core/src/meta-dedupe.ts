@@ -3,7 +3,7 @@
 // doit compter qu'un seul achat. On cherche donc une commande récente du même numéro sur la
 // même landing avant d'envoyer l'événement Purchase.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { toE164 } from "./order-risk";
+import { toE164 } from "@landpro/shared/order-risk";
 
 /** Fenêtre pendant laquelle une nouvelle commande du même numéro est considérée comme un renvoi. */
 export const META_REPEAT_WINDOW_MS = 30 * 60 * 1000;

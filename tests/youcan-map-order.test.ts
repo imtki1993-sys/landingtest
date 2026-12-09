@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixture from "./fixtures/youcan-order.json";
-import { e164, mapYouCanOrder } from "../lib/youcan/map-order";
+import { e164, mapYouCanOrder } from "@landpro/core/youcan/map-order";
 
 const clone = () => JSON.parse(JSON.stringify(fixture));
 

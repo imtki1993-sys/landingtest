@@ -4,7 +4,7 @@
 // Utilisée à la création d'une boutique et dans l'éditeur (onglet Design).
 import React, { useEffect, useRef, useState } from "react";
 import SeriesStore from "./SeriesStore";
-import { STORE_SERIES, getStoreTemplate, seedStoreSettings, type StoreTemplate } from "../../lib/store-templates";
+import { STORE_SERIES, getStoreTemplate, seedStoreSettings, type StoreTemplate } from "@landpro/shared/store-templates";
 
 const DEMO_NAMES = [
   "Produit vedette",

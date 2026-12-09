@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { orderStage } from "../lib/order-stage";
+import { orderStage } from "@landpro/shared/order-stage";
 
 describe("colonne kanban d'une commande", () => {
   it("une commande confirmée puis expédiée n'est plus dans « Confirmé »", () => {

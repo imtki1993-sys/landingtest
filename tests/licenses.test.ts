@@ -9,7 +9,7 @@ import {
   LICENSE_OFFERS,
   nextPeriod,
   normalizeLicenseCode,
-} from "../lib/licenses";
+} from "@landpro/core/licenses";
 
 beforeEach(() => vi.stubEnv("LICENSE_KEY_SECRET", "secret-de-test"));
 afterEach(() => vi.unstubAllEnvs());
@@ -170,7 +170,7 @@ describe("activation d'une clé", () => {
 
 describe("messages de mise en place", () => {
   it("explique une table manquante, une variable manquante, une colonne manquante", async () => {
-    const { licenseSetupMessage } = await import("../lib/licenses");
+    const { licenseSetupMessage } = await import("@landpro/core/licenses");
     expect(
       licenseSetupMessage({
         code: "PGRST205",

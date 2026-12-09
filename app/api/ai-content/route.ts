@@ -1,10 +1,10 @@
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../lib/server-auth";
+import { authContext } from "@landpro/core/server-auth";
 import OpenAI from "openai";
-import { decryptIntegrationSecret } from "../../../lib/integration-secrets";
-import { getLandingBenchmarkBlueprint, getLandingBenchmarkNiche } from "../../../lib/landing-benchmark-blueprints";
+import { decryptIntegrationSecret } from "@landpro/core/integration-secrets";
+import { getLandingBenchmarkBlueprint, getLandingBenchmarkNiche } from "@landpro/core/landing-benchmark-blueprints";
 
 function parseJson(s: string) {
   return JSON.parse(s.replace(/```json|```/g, "").trim());

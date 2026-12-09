@@ -9,6 +9,8 @@ const base = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Paquets du monorepo publiés en TypeScript : Next.js les compile avec l'application.
+  transpilePackages: ["@landpro/core", "@landpro/shared"],
   async headers() {
     return [
       // Anti-clickjacking : le tableau de bord et les pages ne peuvent pas être affichés

@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeDb } from "./helpers/fake-db";
-import { decryptIntegrationSecret, encryptIntegrationSecret } from "../lib/integration-secrets";
-import { signState } from "../lib/youcan/security";
+import { decryptIntegrationSecret, encryptIntegrationSecret } from "@landpro/core/integration-secrets";
+import { signState } from "@landpro/core/youcan/security";
 
 let current: { db: any; workspaceId: string } | Error;
 
-vi.mock("../lib/server-auth", () => ({
+vi.mock("@landpro/core/server-auth", () => ({
   authContext: async () => {
     if (current instanceof Error) throw current;
     return { s: current.db, workspaceId: current.workspaceId, user: { id: "u" } };
   },
 }));
-vi.mock("../lib/monitoring", () => ({ reportError: vi.fn() }));
+vi.mock("@landpro/core/monitoring", () => ({ reportError: vi.fn() }));
 
 vi.stubEnv("YOUCAN_CLIENT_ID", "cid");
 vi.stubEnv("YOUCAN_CLIENT_SECRET", "csecret");

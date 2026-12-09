@@ -3,7 +3,7 @@
 // images, recherche) sont fournis par SeriesStore via `h`.
 import React from "react";
 import { Icon, TRUST_ICONS, img, price, productUrl } from "./SeriesParts";
-import type { SxHeroVariant, SxItem } from "../../lib/store-templates";
+import type { SxHeroVariant, SxItem } from "@landpro/shared/store-templates";
 import "./series-store-2.css";
 
 export interface HeroKit {

@@ -1,14 +1,14 @@
-import { publicMessage } from "../../../lib/public-error";
-import { reportError } from "../../../lib/monitoring";
-import { generateProfessionalStore } from "../../../lib/store-ai-generator";
+import { publicMessage } from "@landpro/core/public-error";
+import { reportError } from "@landpro/core/monitoring";
+import { generateProfessionalStore } from "@landpro/core/store-ai-generator";
 import { NextResponse } from "next/server";
-import { authContext } from "../../../lib/server-auth";
+import { authContext } from "@landpro/core/server-auth";
 import OpenAI from "openai";
-import { createStoreProV2Config } from "../../../lib/store-pro-v2";
-import { getStoreTemplate, seedStoreSettings, STORE_TEMPLATE_IDS } from "../../../lib/store-templates";
-import { generateTemplateStore } from "../../../lib/store-templates/ai";
-import { metaAsk, MetaModelError, resolveMetaKey } from "../../../lib/meta-model";
-import { aiProductList } from "../../../lib/store-templates/ai-input";
+import { createStoreProV2Config } from "@landpro/shared/store-pro-v2";
+import { getStoreTemplate, seedStoreSettings, STORE_TEMPLATE_IDS } from "@landpro/shared/store-templates";
+import { generateTemplateStore } from "@landpro/shared/store-templates/ai";
+import { metaAsk, MetaModelError, resolveMetaKey } from "@landpro/core/meta-model";
+import { aiProductList } from "@landpro/shared/store-templates/ai-input";
 function slugify(v: string) {
   return (
     v

@@ -9,7 +9,7 @@ import React, { useEffect, useRef, useState } from "react";
 import LandingTemplateV4 from "../../../components/LandingTemplateV4";
 import GeminiLanding, { type GeminiOrder } from "../../../components/public/GeminiLanding";
 import { toTemplateData } from "../../../components/landpro/legacy";
-import { fbcFromClickId, metaCurrency, metaValue, purchaseEventId } from "../../../lib/meta-events";
+import { fbcFromClickId, metaCurrency, metaValue, purchaseEventId } from "@landpro/shared/meta-events";
 
 const fbq = (...args: unknown[]) => (window as any).fbq?.(...args);
 const readCookie = (k: string) =>

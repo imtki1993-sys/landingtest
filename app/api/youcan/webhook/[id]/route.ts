@@ -1,9 +1,9 @@
 import { NextResponse, after } from "next/server";
-import { adminDb } from "../../../../../lib/server-auth";
-import { reportError } from "../../../../../lib/monitoring";
-import { isValidYouCanSignature } from "../../../../../lib/youcan/security";
-import { getOrder, type YouCanConnectionRow } from "../../../../../lib/youcan/client";
-import { importYouCanOrder } from "../../../../../lib/youcan/import-order";
+import { adminDb } from "@landpro/core/server-auth";
+import { reportError } from "@landpro/core/monitoring";
+import { isValidYouCanSignature } from "@landpro/core/youcan/security";
+import { getOrder, type YouCanConnectionRow } from "@landpro/core/youcan/client";
+import { importYouCanOrder } from "@landpro/core/youcan/import-order";
 
 const ORDER_TOPICS = ["order.created", "order.updated"];
 

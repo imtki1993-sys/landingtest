@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { isMirrored, needsMirror, repairPosts } from "../lib/sourcing-media";
+import { isMirrored, needsMirror, repairPosts } from "@landpro/core/sourcing-media";
 
 const page = (posts: [number, string[]][]) =>
   `<html>${posts
